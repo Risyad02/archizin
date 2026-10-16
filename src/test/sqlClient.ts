@@ -84,7 +84,25 @@ export function normalizeParam(value: unknown): EngineParam {
   throw new TypeError(`Tipe parameter tidak didukung: ${typeof value}`);
 }
 
+/**
+ * Perintah kendali transaksi di awal pernyataan. Plugin SQL Tauri memakai POOL koneksi: hasil probe
+ * 2026-10-15 menunjukkan panggilan bersamaan dilayani koneksi berbeda dan BEGIN/INSERT/ROLLBACK
+ * berurutan tidak membatalkan INSERT. sql.js hanya punya satu koneksi sehingga transaksi akan
+ * "berhasil" di test tetapi gagal di aplikasi; karena itu adaptor menolaknya (utang #12).
+ */
+const TRANSACTION_CONTROL = /^\s*(BEGIN|COMMIT|END|ROLLBACK|SAVEPOINT|RELEASE)\b/i;
+
+export function assertNoTransactionControl(sql: string): void {
+  if (TRANSACTION_CONTROL.test(sql)) {
+    throw new Error(
+      "Perintah transaksi (BEGIN/COMMIT/ROLLBACK/SAVEPOINT) tidak boleh dipakai: plugin SQL Tauri " +
+        "memakai pool koneksi sehingga transaksi lintas panggilan tidak andal (utang #12)"
+    );
+  }
+}
+
 function prepare(sql: string, params: unknown[] | undefined): { sql: string; params: EngineParam[] } {
+  assertNoTransactionControl(sql);
   const translated = toNumberedPlaceholders(sql);
   const args = (params ?? []).map(normalizeParam);
   if (translated.maxIndex !== args.length) {

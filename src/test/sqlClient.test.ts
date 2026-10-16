@@ -96,6 +96,28 @@ describe("createDbClient dengan sql.js", () => {
     await expect(db.execute("INSERT INTO t (id, a) VALUES ($1, $2)", [1, "dobel"])).rejects.toThrow();
   });
 
+  it("menolak perintah transaksi (BEGIN/COMMIT/ROLLBACK/SAVEPOINT/RELEASE/END), karena tidak andal di plugin Tauri", async () => {
+    for (const sql of [
+      "BEGIN",
+      "  begin transaction",
+      "BEGIN IMMEDIATE",
+      "COMMIT",
+      "END TRANSACTION",
+      "ROLLBACK",
+      "SAVEPOINT sp1",
+      "RELEASE sp1",
+    ]) {
+      await expect(db.execute(sql)).rejects.toThrow(/transaksi/);
+      await expect(db.select(sql)).rejects.toThrow(/transaksi/);
+    }
+  });
+
+  it("kata BEGIN/COMMIT di dalam pernyataan biasa tidak dianggap perintah transaksi", async () => {
+    await db.execute("INSERT INTO t (a, b) VALUES ($1, $2)", ["begin", 1]);
+    const rows = await db.select<{ a: string }[]>("SELECT a FROM t WHERE a = 'begin' OR a = 'commit'");
+    expect(rows).toEqual([{ a: "begin" }]);
+  });
+
   it("NULL dan boolean tersimpan sesuai kontrak plugin", async () => {
     await db.execute("INSERT INTO t (a, b) VALUES ($1, $2)", [null, true]);
     const rows = await db.select<{ a: string | null; b: number }[]>("SELECT a, b FROM t");
