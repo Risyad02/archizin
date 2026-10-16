@@ -307,21 +307,61 @@ describe("replaceCustomFieldValues dan getCustomFieldValues", () => {
     ).rejects.toThrow();
   });
 
-  it("[utang #12] tidak atomik: kegagalan di tengah menghapus nilai lama dan menyisakan sebagian nilai baru", async () => {
-    // Mencatat perilaku SAAT INI agar utang #12 (transaksi) terlihat dan terukur. Ketika transaksi
-    // sudah ada, test ini harus diubah: nilai lama harus utuh dan tidak ada nilai baru yang tersisa.
+  it("kegagalan di tengah tidak menghilangkan nilai lama dan tidak menyisakan sebagian nilai baru (utang #12)", async () => {
     const f = await seedFields();
     const recordId = await createPermitRecordCore(coreParams());
     await replaceCustomFieldValues(recordId, [{ definitionId: f.integer, fieldType: "integer", rawValue: "7" }]);
 
     await expect(
       replaceCustomFieldValues(recordId, [
-        { definitionId: f.text, fieldType: "text", rawValue: "tersimpan" },
+        { definitionId: f.text, fieldType: "text", rawValue: "tidak boleh tersimpan" },
         { definitionId: 99999, fieldType: "text", rawValue: "gagal" },
       ])
     ).rejects.toThrow();
 
     const values = await getCustomFieldValues(recordId);
-    expect(values.map((v) => v.field_key)).toEqual(["catatan"]);
+    expect(values.map((v) => [v.field_key, v.value_integer])).toEqual([["jumlah", 7]]);
+  });
+
+  it("mengubah nilai yang sudah ada tanpa membuat baris ganda dan mempertahankan id barisnya", async () => {
+    const f = await seedFields();
+    const recordId = await createPermitRecordCore(coreParams());
+    await replaceCustomFieldValues(recordId, [{ definitionId: f.text, fieldType: "text", rawValue: "awal" }]);
+    const sebelum = await selectAll<{ id: number }>(
+      "SELECT id FROM custom_field_values WHERE permit_record_id = $1",
+      [recordId]
+    );
+
+    await replaceCustomFieldValues(recordId, [{ definitionId: f.text, fieldType: "text", rawValue: "akhir" }]);
+    const sesudah = await selectAll<{ id: number; value_text: string }>(
+      "SELECT id, value_text FROM custom_field_values WHERE permit_record_id = $1",
+      [recordId]
+    );
+    expect(sesudah.length).toBe(1);
+    expect(sesudah[0]?.id).toBe(sebelum[0]?.id);
+    expect(sesudah[0]?.value_text).toBe("akhir");
+  });
+
+  it("jenis nilai yang berubah mengosongkan kolom bertipe sebelumnya", async () => {
+    const f = await seedFields();
+    const recordId = await createPermitRecordCore(coreParams());
+    await replaceCustomFieldValues(recordId, [{ definitionId: f.text, fieldType: "integer", rawValue: "5" }]);
+    await replaceCustomFieldValues(recordId, [{ definitionId: f.text, fieldType: "text", rawValue: "lima" }]);
+
+    const values = await getCustomFieldValues(recordId);
+    expect(values.length).toBe(1);
+    expect(values[0]?.value_text).toBe("lima");
+    expect(values[0]?.value_integer).toBeNull();
+  });
+
+  it("definisi yang muncul dua kali dalam satu panggilan: nilai terakhir yang dipakai, tetap satu baris", async () => {
+    const f = await seedFields();
+    const recordId = await createPermitRecordCore(coreParams());
+    await replaceCustomFieldValues(recordId, [
+      { definitionId: f.text, fieldType: "text", rawValue: "pertama" },
+      { definitionId: f.text, fieldType: "text", rawValue: "kedua" },
+    ]);
+    const values = await getCustomFieldValues(recordId);
+    expect(values.map((v) => v.value_text)).toEqual(["kedua"]);
   });
 });

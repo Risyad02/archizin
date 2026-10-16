@@ -126,47 +126,100 @@ export async function softDeletePermitRecord(id: number): Promise<void> {
   await db.execute("UPDATE permit_records SET deleted_at = datetime('now') WHERE id = $1", [id]);
 }
 
+interface CustomValueInput {
+  definitionId: number;
+  fieldType: string;
+  rawValue: string | boolean | null;
+}
+
+/** Nilai satu field dipetakan ke kolom bertipe yang sesuai; kolom lain NULL. */
+function toTypedColumns(v: CustomValueInput) {
+  let valueText: string | null = null;
+  let valueInteger: number | null = null;
+  let valueDecimal: number | null = null;
+  let valueDate: string | null = null;
+  let valueBoolean: number | null = null;
+
+  switch (v.fieldType) {
+    case "integer":
+      valueInteger = Number(v.rawValue);
+      break;
+    case "decimal":
+      valueDecimal = Number(v.rawValue);
+      break;
+    case "date":
+    case "datetime":
+      valueDate = String(v.rawValue);
+      break;
+    case "boolean":
+      valueBoolean = v.rawValue ? 1 : 0;
+      break;
+    default:
+      valueText = String(v.rawValue);
+  }
+  return { definitionId: v.definitionId, valueText, valueInteger, valueDecimal, valueDate, valueBoolean };
+}
+
+/**
+ * Mengganti seluruh nilai custom field sebuah izin dengan `values` (nilai null/"" berarti kosong).
+ *
+ * Tanpa transaksi (plugin SQL memakai pool koneksi, BEGIN/COMMIT lintas panggilan tidak andal;
+ * lihat CLAUDE.md §13 Fase 9), jadi urutannya dibuat supaya kegagalan di tengah tidak pernah
+ * menghilangkan data:
+ * 1. SATU pernyataan INSERT ... ON CONFLICT DO UPDATE untuk semua nilai baru. Satu pernyataan di
+ *    SQLite atomik: seluruh nilai baru masuk, atau tidak ada yang berubah (nilai lama utuh).
+ * 2. Baru setelah itu nilai yang tidak lagi diisi dihapus. Bila langkah ini gagal, yang tersisa
+ *    hanya nilai usang yang tidak berbahaya; ia terhapus pada penyimpanan berikutnya.
+ */
 export async function replaceCustomFieldValues(
   recordId: number,
-  values: { definitionId: number; fieldType: string; rawValue: string | boolean | null }[]
+  values: CustomValueInput[]
 ): Promise<void> {
   const db = await getDb();
-  await db.execute("DELETE FROM custom_field_values WHERE permit_record_id = $1", [recordId]);
+  const rows = values
+    .filter((v) => v.rawValue !== null && v.rawValue !== "")
+    .map(toTypedColumns);
 
-  for (const v of values) {
-    if (v.rawValue === null || v.rawValue === "") continue;
-
-    let valueText: string | null = null;
-    let valueInteger: number | null = null;
-    let valueDecimal: number | null = null;
-    let valueDate: string | null = null;
-    let valueBoolean: number | null = null;
-
-    switch (v.fieldType) {
-      case "integer":
-        valueInteger = Number(v.rawValue);
-        break;
-      case "decimal":
-        valueDecimal = Number(v.rawValue);
-        break;
-      case "date":
-      case "datetime":
-        valueDate = String(v.rawValue);
-        break;
-      case "boolean":
-        valueBoolean = v.rawValue ? 1 : 0;
-        break;
-      default:
-        valueText = String(v.rawValue);
-    }
-
-    await db.execute(
-      `INSERT INTO custom_field_values
-         (permit_record_id, custom_field_definition_id, value_text, value_integer, value_decimal, value_date, value_boolean)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [recordId, v.definitionId, valueText, valueInteger, valueDecimal, valueDate, valueBoolean]
-    );
+  if (rows.length === 0) {
+    await db.execute("DELETE FROM custom_field_values WHERE permit_record_id = $1", [recordId]);
+    return;
   }
+
+  const params: unknown[] = [recordId];
+  const tuples = rows.map((row) => {
+    const first = params.length + 1;
+    params.push(
+      row.definitionId,
+      row.valueText,
+      row.valueInteger,
+      row.valueDecimal,
+      row.valueDate,
+      row.valueBoolean
+    );
+    const placeholders = [0, 1, 2, 3, 4, 5].map((offset) => `$${first + offset}`).join(", ");
+    return `($1, ${placeholders})`;
+  });
+
+  await db.execute(
+    `INSERT INTO custom_field_values
+       (permit_record_id, custom_field_definition_id, value_text, value_integer, value_decimal, value_date, value_boolean)
+     VALUES ${tuples.join(", ")}
+     ON CONFLICT (permit_record_id, custom_field_definition_id) DO UPDATE SET
+       value_text = excluded.value_text,
+       value_integer = excluded.value_integer,
+       value_decimal = excluded.value_decimal,
+       value_date = excluded.value_date,
+       value_boolean = excluded.value_boolean`,
+    params
+  );
+
+  const keptIds = [...new Set(rows.map((row) => row.definitionId))];
+  const keptPlaceholders = keptIds.map((_, index) => `$${index + 2}`).join(", ");
+  await db.execute(
+    `DELETE FROM custom_field_values
+     WHERE permit_record_id = $1 AND custom_field_definition_id NOT IN (${keptPlaceholders})`,
+    [recordId, ...keptIds]
+  );
 }
 
 export async function searchPermitRecords(
