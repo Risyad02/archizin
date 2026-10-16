@@ -65,19 +65,22 @@ export async function createPermitRecordCore(params: {
   bulan: number | null;
   keterangan: string | null;
   createdBy: number;
+  /** Penanda asal data, mis. "import:12" untuk izin hasil impor (lihat modules/imports). */
+  sumberData?: string | null;
 }): Promise<number> {
   const db = await getDb();
   const result = await db.execute(
     `INSERT INTO permit_records
        (permit_type_id, nomor_izin, nama_pemohon, nama_usaha, tanggal_dokumen, tanggal_terbit,
         tanggal_mulai_berlaku, tanggal_berakhir, status_id, tahun, bulan, keterangan,
-        created_at, updated_at, created_by, updated_by)
+        created_at, updated_at, created_by, updated_by, sumber_data)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,
-             datetime('now'), datetime('now'), $13, $13)`,
+             datetime('now'), datetime('now'), $13, $13, $14)`,
     [
       params.permitTypeId, params.nomorIzin, params.namaPemohon, params.namaUsaha,
       params.tanggalDokumen, params.tanggalTerbit, params.tanggalMulaiBerlaku, params.tanggalBerakhir,
       params.statusId, params.tahun, params.bulan, params.keterangan, params.createdBy,
+      params.sumberData ?? null,
     ]
   );
   return result.lastInsertId as number;
