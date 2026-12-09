@@ -1,11 +1,22 @@
+use std::path::{Component, Path, PathBuf};
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 use argon2::password_hash::{SaltString, rand_core::OsRng};
 use tauri_plugin_fs::FsExt;
 use tauri_plugin_opener::OpenerExt;
 
-#[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
+fn validate_local_path(raw: &str) -> Result<PathBuf, String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return Err("Path tidak boleh kosong".to_string());
+    }
+    if trimmed.contains('\0') {
+        return Err("Path mengandung karakter tidak sah".to_string());
+    }
+    let path = Path::new(trimmed);
+    if path.components().any(|c| matches!(c, Component::ParentDir)) {
+        return Err("Path tidak boleh mengandung '..'".to_string());
+    }
+    Ok(path.to_path_buf())
 }
 
 #[tauri::command]
@@ -33,25 +44,29 @@ fn verify_password(password: String, hash: String) -> Result<bool, String> {
 // (lihat SetupStoragePage.tsx).
 #[tauri::command]
 fn grant_storage_scope(app_handle: tauri::AppHandle, folder_path: String) -> Result<(), String> {
+    let path = validate_local_path(&folder_path)?;
     app_handle
         .fs_scope()
-        .allow_directory(&folder_path, true)
+        .allow_directory(&path, true)
         .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 fn grant_file_scope(app_handle: tauri::AppHandle, file_path: String) -> Result<(), String> {
+    let path = validate_local_path(&file_path)?;
     app_handle
         .fs_scope()
-        .allow_file(&file_path)
+        .allow_file(&path)
         .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
 fn open_in_default_app(app_handle: tauri::AppHandle, path: String) -> Result<(), String> {
+    let validated = validate_local_path(&path)?;
+    let path_str = validated.to_str().ok_or_else(|| "Path bukan UTF-8 yang sah".to_string())?;
     app_handle
         .opener()
-        .open_path(&path, None::<&str>)
+        .open_path(path_str, None::<&str>)
         .map_err(|e| e.to_string())
 }
 
@@ -63,7 +78,6 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
-            greet,
             hash_password,
             verify_password,
             grant_storage_scope,
@@ -72,4 +86,26 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::validate_local_path;
+
+    #[test]
+    fn rejects_empty_or_whitespace_path() {
+        assert!(validate_local_path("").is_err());
+        assert!(validate_local_path("   ").is_err());
+    }
+
+    #[test]
+    fn rejects_parent_traversal_and_null_byte() {
+        assert!(validate_local_path(r"C:\arsip\..\rahasia").is_err());
+        assert!(validate_local_path("C:\\arsip\0file").is_err());
+    }
+
+    #[test]
+    fn accepts_normal_windows_path() {
+        assert!(validate_local_path(r"D:\ArchIzin\SIUP\2026\izin.pdf").is_ok());
+    }
 }
