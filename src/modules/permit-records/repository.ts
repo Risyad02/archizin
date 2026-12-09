@@ -257,3 +257,18 @@ export async function searchPermitRecords(
     totalPages: Math.max(1, Math.ceil(total / pageSize)),
   };
 }
+
+const MAX_EXPORT_ROWS = 50_000;
+
+export async function listAllFilteredPermitRecords(
+  query: Omit<PermitRecordQuery, "page" | "pageSize">
+): Promise<PermitRecord[]> {
+  const db = await getDb();
+  const { whereSql, params } = buildPermitRecordWhere({ ...query, page: 1, pageSize: MAX_EXPORT_ROWS });
+  const orderBySql = buildOrderBy(query.sortBy, query.sortDir);
+
+  return db.select<PermitRecord[]>(
+    `${SELECT_PERMIT_RECORD} ${whereSql} ${orderBySql} LIMIT $${params.length + 1}`,
+    [...params, MAX_EXPORT_ROWS]
+  );
+}

@@ -22,6 +22,8 @@ import {
   type PermitRecordQuery,
 } from "../searchQuery";
 import { parseListFilters, countActiveFilters, type ListFilters } from "../listFilters";
+import { ExportActions } from "../../exports/components/ExportActions";
+import { exportPermitRecords } from "../../exports/service";
 import type { PermitRecord } from "../types";
 
 const SORT_OPTIONS: { value: PermitRecordSortBy; label: string }[] = [
@@ -159,11 +161,22 @@ function PermitRecordsInner({ initial }: { initial: ListFilters }) {
     <div className="panel">
       <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-xl font-semibold">Data Perizinan</h1>
-        {can(currentUser?.role, "record:create") && (
-          <Link to="/permit-records/new" className="btn-primary">
-            + Tambah Data
-          </Link>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {currentUser && can(currentUser.role, "record:export") && (
+            <ExportActions
+              defaultBaseName="data-perizinan"
+              disabled={isLoading || total === 0}
+              onExport={async (format, targetPath) => {
+                await exportPermitRecords(currentUser, format, query, targetPath);
+              }}
+            />
+          )}
+          {can(currentUser?.role, "record:create") && (
+            <Link to="/permit-records/new" className="btn-primary">
+              + Tambah Data
+            </Link>
+          )}
+        </div>
       </header>
 
       {/* Kotak pencarian: selalu terlihat */}

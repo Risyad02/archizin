@@ -13,6 +13,10 @@ import type { RekapGrouping } from "../crossTab";
 import { Segmented, type SegmentedOption } from "../components/segmented";
 import { RekapTableView } from "../components/rekapTableView";
 import { rekapCellHref, type RekapCellTarget } from "../cellLinks";
+import { useAuthStore } from "../../../store/authStore";
+import { can } from "../../../lib/permissions";
+import { ExportActions } from "../../exports/components/ExportActions";
+import { exportRekapTable } from "../../exports/service";
 
 const numberFormat = new Intl.NumberFormat("id-ID");
 
@@ -43,6 +47,7 @@ const GROUP_HEADINGS: Record<RekapGrouping, string> = {
 };
 
 export function RekapPage() {
+  const currentUser = useAuthStore((s) => s.currentUser);
   // Tahun ditulis sebagai teks supaya user bisa mengetik bebas; query hanya jalan bila valid.
   const [yearInput, setYearInput] = useState(() => String(new Date().getFullYear()));
   const [kind, setKind] = useState<PeriodKind>("month");
@@ -119,11 +124,27 @@ export function RekapPage() {
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-xl font-semibold">Rekapitulasi</h1>
-        <p className="text-sm text-ink-muted">
-          Jumlah izin per periode, dihitung dari {basisLabel}. Semua status ikut dihitung. Klik angka untuk membuka daftar izinnya.
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold">Rekapitulasi</h1>
+          <p className="text-sm text-ink-muted">
+            Jumlah izin per periode, dihitung dari {basisLabel}. Semua status ikut dihitung. Klik angka untuk membuka daftar izinnya.
+          </p>
+        </div>
+        {currentUser && can(currentUser.role, "record:export") && table && table.rows.length > 0 && (
+          <ExportActions
+            defaultBaseName={`rekap-${year}-${kind}`}
+            onExport={async (format, targetPath) => {
+              await exportRekapTable(currentUser, format, {
+                table,
+                groupHeading: GROUP_HEADINGS[grouping],
+                title: `Rekapitulasi Perizinan Tahun ${year}`,
+                subtitle: `${PERIOD_KIND_LABELS[kind]} · Berdasarkan ${basisLabel}`,
+                targetPath,
+              });
+            }}
+          />
+        )}
       </header>
 
       <section className="panel" aria-label="Pengaturan rekap">
