@@ -1,7 +1,10 @@
 import * as repo from "./repository";
 import { assertCan } from "../../lib/permissions";
 import { logAudit } from "../../lib/audit";
+import { deriveTahunBulan } from "../../lib/dateHelpers";
+import { createPermitRecordCore, replaceCustomFieldValues } from "../permit-records/repository";
 import type { AuthUser } from "../auth/types";
+import type { ValidatedImportRow } from "./validator";
 
 /**
  * Siklus batch impor, tanpa transaksi database (utang #12; pool plugin tidak andal):
@@ -130,4 +133,86 @@ export async function getImportErrorReport(
 ): Promise<repo.ImportErrorRow[]> {
   assertCan(actor.role, "import:run");
   return repo.listImportErrors(importId);
+}
+
+export interface ExecuteImportParams {
+  filename: string;
+  totalRows: number;
+  validRows: ValidatedImportRow[];
+  validationErrors: repo.ImportErrorInput[];
+}
+
+export interface ExecuteImportSummary {
+  importId: number;
+  totalRows: number;
+  successCount: number;
+  failCount: number;
+  errors: repo.ImportErrorInput[];
+}
+
+/**
+ * Menjalankan satu batch impor penuh: startImport -> simpan tiap baris valid dengan
+ * penanda `sumber_data = import:<id>` -> finishImport. Galat per baris saat menulis DB
+ * dicatat sebagai galat baris tanpa menggagalkan baris lain.
+ */
+export async function executeImportBatch(
+  actor: AuthUser,
+  params: ExecuteImportParams
+): Promise<ExecuteImportSummary> {
+  assertCan(actor.role, "import:run");
+  const importId = await startImport(actor, {
+    filename: params.filename,
+    totalRows: params.totalRows,
+  });
+
+  const tag = repo.importSourceTag(importId);
+  const errors: repo.ImportErrorInput[] = [...params.validationErrors];
+  let successCount = 0;
+  let dbFailCount = 0;
+
+  for (const row of params.validRows) {
+    try {
+      const { tahun, bulan } = deriveTahunBulan(row.tanggalTerbit);
+      const recordId = await createPermitRecordCore({
+        permitTypeId: row.permitTypeId,
+        nomorIzin: row.nomorIzin,
+        namaPemohon: row.namaPemohon,
+        namaUsaha: row.namaUsaha,
+        tanggalDokumen: row.tanggalDokumen,
+        tanggalTerbit: row.tanggalTerbit,
+        tanggalMulaiBerlaku: row.tanggalMulaiBerlaku,
+        tanggalBerakhir: row.tanggalBerakhir,
+        statusId: row.statusId,
+        tahun,
+        bulan,
+        keterangan: row.keterangan,
+        createdBy: actor.id,
+        sumberData: tag,
+      });
+
+      if (row.customValues.length > 0) {
+        await replaceCustomFieldValues(recordId, row.customValues);
+      }
+      successCount += 1;
+    } catch (err) {
+      dbFailCount += 1;
+      errors.push({
+        rowNumber: row.rowNumber,
+        columnName: null,
+        message: err instanceof Error ? err.message : "Gagal menyimpan baris ke database",
+        rawValue: row.nomorIzin,
+      });
+    }
+  }
+
+  const failCount = params.validationErrors.length + dbFailCount;
+  await finishImport(actor, importId, { successCount, failCount, errors });
+
+  return {
+    importId,
+    totalRows: params.totalRows,
+    successCount,
+    failCount,
+    errors,
+  };
 }
