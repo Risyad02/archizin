@@ -21,6 +21,7 @@ const ENTITY_LABELS: Record<string, string> = {
   custom_field_definitions: "field kustom",
   custom_field_options: "opsi field kustom",
   document_links: "dokumen",
+  imports: "batch impor",
   users: "pengguna",
 };
 

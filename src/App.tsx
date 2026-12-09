@@ -17,6 +17,7 @@ import { grantStorageScope } from "./lib/filesystem";import { SetupStoragePage }
 import { AuditLogPage } from "./modules/audit-log/pages/AuditLogPage";
 import { DashboardPage } from "./modules/dashboard/pages/DashboardPage";
 import { RekapPage } from "./modules/rekap/pages/rekapPage";
+import { ImportPage } from "./modules/imports/pages/ImportPage";
 
 type BootState = "needs-admin" | "needs-storage" | "ready";
 
@@ -65,6 +66,9 @@ function App() {
           <Route element={<AppLayout /> } >
             <Route path="/" element={<DashboardPage />} />
             <Route path="/rekap" element={<RekapPage />} />
+            <Route element={<PermissionRoute action="import:run" />}>
+              <Route path="/import" element={<ImportPage />} />
+            </Route>
             <Route element={<PermissionRoute action="audit:view" />}>
               <Route path="/audit-log" element={<AuditLogPage />} />
             </Route>

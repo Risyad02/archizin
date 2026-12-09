@@ -10,6 +10,7 @@ const navItems: { to: string; label: string; action: Action }[] = [
   { to: "/jenis-izin", label: "Jenis Perizinan", action: "permit_type:manage" },
   { to: "/permit-records", label: "Data Perizinan", action: "record:read" },
   { to: "/rekap", label: "Rekapitulasi", action: "record:read" },
+  { to: "/import", label: "Impor Data", action: "import:run" },
   { to: "/audit-log", label: "Log Aktivitas", action: "audit:view" },
 ];
 
