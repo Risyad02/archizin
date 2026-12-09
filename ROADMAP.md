@@ -2,7 +2,7 @@
 
 Sumber: `05_IMPLEMENTATION_PLAN.md`. Dokumen ini yang dijaga up-to-date (centang checklist) seiring progres; `05_IMPLEMENTATION_PLAN.md` tetap sebagai arsip proposal awal.
 
-Status keseluruhan: **Fase 9 (Import/Export) sedang berjalan** — Fondasi integration test `sql.js` (9.1) dan backend batch `imports` (9.3a–9.3b) selesai; berikutnya parser `.xlsx`/`.csv`, UI Wizard Import, dan Export.
+Status keseluruhan: **Fase 9 (Import/Export), Fase 11 (Backup/Restore), System Log, & Penguatan Tahap 3 selesai — Fase 13 (Packaging & Uji Lapangan) berikutnya.**
 Kriteria "selesai" untuk setiap checkpoint, fase, dan rilis MVP ada di `DEFINITION_OF_DONE.md`. Sebuah item hanya boleh dicentang bila kriteria di sana terpenuhi.
 
 ## PHASE 0 — Discovery & Architecture ✅ Selesai
@@ -104,23 +104,23 @@ Permintaan user (2026-10-12): menu Rekap juga menampung file rekap manual (Excel
 - **Pembanding rekap manual dan rekap sistem** untuk periode yang sama
 Perlu keputusan: letak penyimpanan (folder arsip yang sama atau terpisah), skema tabel baru lewat migration, dan pencatatan audit.
 
-## PHASE 9 — Import/Export P1 🔄 Sedang Berjalan
+## PHASE 9 — Import/Export P1 ✅ Selesai
 - [x] 9.1 Infrastruktur integration test `sql.js` (`src/test/sqlClient.ts`, `testDb.ts`) + integration test `permit-records`, `dashboard`, `rekap`
 - [x] 9.3a–9.3b Backend batch `imports` (`repository.ts`, `service.ts`, `import_errors`, `undoImport` + 31 integration test)
-- [ ] Parser & validator Excel/CSV (`exceljs` / `papaparse`) + UI Wizard Import + riwayat batch
-- [ ] Export Excel/CSV/PDF (generate file `.pdf` offline ke disk, catat di `exports`) mengikuti filter aktif
+- [x] Parser & validator Excel/CSV (`exceljs` / `papaparse`) + UI Wizard Import + riwayat batch (`ImportPage.tsx`, `ImportHistoryPanel.tsx`)
+- [x] Export Excel/CSV/PDF (`src/modules/exports/`, generate file `.pdf` offline ke disk, catat di `exports`, proteksi formula injection) mengikuti filter aktif
 
-## PHASE 10 — Audit Log P0 (paralel sejak Fase 2) ✅ Tercapai untuk cakupan saat ini
-- [x] Pencatatan aksi penting: `permit_records` (Fase 4); `auth`, `permit-types`, `custom-fields`, `documents`, rename folder (Fase 6)
-- [x] Halaman **Log Aktivitas** untuk melihatnya (dijaga `audit:view`, ADMIN/OPERATOR)
-- ⚠️ Belum mencakup `import` dan `restore` karena fiturnya sendiri belum ada (Fase 9/11) — pola `actor`+`logAudit` sudah mapan, tinggal dipasang saat fase itu dikerjakan
+## PHASE 10 — Audit Log P0 (paralel sejak Fase 2) ✅ Tercapai untuk cakupan MVP
+- [x] Pencatatan aksi penting: `permit_records` (Fase 4); `auth`, `permit-types`, `custom-fields`, `documents`, rename folder (Fase 6); `imports` & `exports` (Fase 9); `backup_records` (Fase 11)
+- [x] Halaman **Log Aktivitas** untuk melihatnya (dijaga `audit:view`), dilengkapi tombol **Buka Folder Log Sistem** (`archizin.log`)
 
-## PHASE 11 — Backup/Restore P0
-- [ ] 3 tipe backup, restore dengan auto-backup & validasi
+## PHASE 11 — Backup/Restore P0 ✅ Selesai
+- [x] 3 tipe backup (`db_only`, `db_config`, `full`), checksum SHA-256, `manifest.json`, dan pencatatan di `backup_records`
+- [x] Restore dengan validasi ZIP + header SQLite, auto-backup sebelum menimpa, dan penutupan pool SQLite (`closeDb()`) agar aman di Windows (`os error 5` fix)
 
-## PHASE 12 — Testing P0 (berjalan sepanjang fase)
-- [ ] Acceptance test MVP lengkap
-- ⚠️ Unit & SQLite integration test (`sql.js`) sudah berjalan — mencakup logika murni, RBAC, `audit-log`, `migrate`, serta integration test repository/query untuk `permit-records`, `dashboard`, `rekap`, dan `imports`. Belum ada test komponen React (`@testing-library/react`, utang #7). Lihat `DEFINITION_OF_DONE.md` bagian Piramida Test.
+## PHASE 12 — Testing P0 (berjalan sepanjang fase) 🔄 Siap Uji Akseptansi
+- [ ] Acceptance test MVP lengkap (Fase 13 di Windows bersih offline)
+- [x] Unit, SQLite integration test (`sql.js`), Rust unit tests (`cargo test`), dan Component Tests React (`@testing-library/react` + `jsdom`) — total 53 file / 429 test JS/TS + 6 test Rust.
 
 ## PHASE 13 — Packaging P1
 - [ ] Installer Windows (.msi/.exe)

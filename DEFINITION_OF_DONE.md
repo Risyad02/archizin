@@ -106,9 +106,9 @@ Saat ini hanya level 1 yang ada. Target akhir:
 | Level | Isi | Status | Wajib pada |
 |---|---|---|---|
 | Unit | Logika murni, validasi, helper | Ada (Vitest) | Setiap checkpoint |
-| Integrasi | Repository dan service terhadap SQLite sungguhan (`sql.js` in-memory) | **Ada** (`src/test/testDb.ts`, `permit-records`, `dashboard`, `rekap`, `imports`) | Setiap repository/service kritikal |
-| Komponen | Halaman dan form React dengan Testing Library (sudah terpasang) | **Belum ada** (utang #7) | Untuk form dan alur kritikal, dimulai Fase 6 |
-| Akseptansi | Skrip manual ujung ke ujung berbasis kriteria Level 3 | Belum ada | Sebelum rilis MVP |
+| Integrasi | Repository dan service terhadap SQLite sungguhan (`sql.js` in-memory) | **Ada** (`src/test/testDb.ts`, `permit-records`, `dashboard`, `rekap`, `imports`, `exports`, `backup`) | Setiap repository/service kritikal |
+| Komponen | Halaman dan form React dengan Testing Library (`jsdom`) | **Ada** (4 file: `LoginPage`, `PermitRecordFormPage`, `PermitRecordsPage`, `ImportPage`) | Untuk form dan alur kritikal |
+| Akseptansi | Skrip manual ujung ke ujung berbasis kriteria Level 3 | Siap dijalankan di Fase 13 | Sebelum rilis MVP |
 
 Catatan teknis yang harus diputuskan sebelum integration test pertama: akses database saat ini lewat `getDb()` yang memakai plugin Tauri, dan plugin itu tidak tersedia di lingkungan Vitest. Perlu antarmuka akses database yang bisa diganti di test (adapter ke SQLite lokal seperti `better-sqlite3` atau `sql.js`). Keputusannya dicatat sebagai ADR.
 
@@ -238,7 +238,7 @@ Kondisi per akhir Fase 8, dibandingkan dengan dokumen ini. Prioritas: **P0** mem
 | ~~1~~ | ~~Pengecekan role belum terlihat di service~~ — **LUNAS Fase 6**, lihat `CLAUDE.md` §3 pola `actor: AuthUser` | Fase 2 | Fase 6 | Lunas |
 | ~~2~~ | ~~Audit log belum ada untuk auth/jenis izin/custom field/dokumen/rename folder~~ — **LUNAS Fase 6** | Fase 2 | Fase 6 | Lunas |
 | ~~3~~ | ~~Path dokumen belum divalidasi~~ — **LUNAS Fase 6** (`assertPathWithinRoot`, khusus `link_type: "local"`) | Fase 5 | Fase 6 | Lunas |
-| 7 | Tidak ada test komponen React | Fase 1 | Dimulai Fase 6 untuk form dan alur kritikal | P1 |
+| ~~7~~ | ~~Tidak ada test komponen React~~ — **LUNAS Tahap 3.1** (4 file `*.test.tsx` untuk `LoginPage`, `PermitRecordFormPage`, `PermitRecordsPage`, `ImportPage`) | Fase 1 | Dimulai Fase 6 | Lunas |
 | ~~8~~ | ~~Test untuk folderSync.ts/documents/storage-settings belum ada~~ — **LUNAS Fase 6** (Checkpoint 6.4) | Fase 5 | Fase 6 | Lunas |
 | ~~9~~ | ~~custom_field_options tanpa service/UI~~ — **LUNAS Fase 6** (Checkpoint 6.5, plus revisi soft delete) | Fase 3 | Fase 6 | Lunas |
 | ~~10~~ | ~~Tombol Buat Folder manual; validasi status document_links~~ — **LUNAS Fase 6** (Checkpoint 6.6) | Fase 5 | Fase 6 | Lunas |

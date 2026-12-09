@@ -35,6 +35,15 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), dengan kategor
 - `permit-records/listFilters.ts`: filter daftar izin dibaca dan ditulis ke URL (`parseListFilters`, `buildListUrl`, `countActiveFilters`); filter baru rentang tanggal terbit, "Tanpa status", "Kelengkapan Tanggal" (tanpa tanggal terbit/berakhir). `getAllPermitTypes()` di service `permit-types` (termasuk jenis nonaktif) untuk filter
 - Migration `0005` dan `0006`: indeks `idx_document_links_permit_record` pada `document_links(permit_record_id)`
 - Q-TEST Fase 8: `audit-log/service.roles.test.ts` (5), `audit-log/repository.test.ts` (4), `database/migrate.test.ts` (7)
+- **Fase 9 (Import/Export) selesai**: infrastruktur integration test `sql.js` (`src/test/sqlClient.ts`, `testDb.ts`), modul `src/modules/imports/` (`repository.ts`, `service.ts`, `parser.ts`, `validator.ts`, `ImportPage.tsx`, `ImportHistoryPanel.tsx` dengan validasi per baris & pembatalan batch `undoImport`), serta modul `src/modules/exports/` (`generators.ts`, `repository.ts`, `service.ts`, `ExportActions.tsx`) untuk ekspor `.xlsx`, `.csv` (UTF-8 BOM), dan `.pdf` (`jspdf` + `jspdf-autotable`) dengan proteksi formula injection
+- **System Log File (Tahap 2.1)**: command Rust `append_system_log`/`get_system_log_dir`/`open_system_log_dir` (`archizin.log` dengan rotasi 2 MB), `src/lib/logger.ts` (penyensoran password/token), integrasi ke `folderSync.ts` & `main.tsx`, serta tombol **Buka Folder Log Sistem** di `AuditLogPage.tsx`
+- **Fase 11 (Backup/Restore) selesai**: `src-tauri/src/backup.rs` (`zip` + `sha2`), modul `src/modules/backup/`, dan `BackupPage.tsx` (3 mode backup `db_only`/`db_config`/`full`, checksum SHA-256, validasi arsip + header SQLite, auto-backup sebelum restore)
+- **Tahap 3 (Component Tests & Refactor)**: 4 file component test (`LoginPage.test.tsx`, `PermitRecordFormPage.test.tsx`, `PermitRecordsPage.test.tsx`, `ImportPage.test.tsx`), pemecahan `PermitRecordsPage` & `PermitRecordDetailPage` ke subkomponen (`PermitFilterPanel`, `PermitRecordsTable`, `PermitDocumentsSection`), serta penyeragaman casing file (`RekapPage`, `RekapTableView`, `Segmented`, dll.)
+
+### Security
+- Mengaktifkan Content Security Policy (CSP) ketat di `src-tauri/tauri.conf.json`
+- Menghapus command template `greet` dan menambahkan `validate_local_path` di `src-tauri/src/lib.rs` (menolak path kosong, null byte, dan `..`)
+- Menutup celah `os error 5 (Access is denied)` saat Restore di Windows melalui `closeDb()` (`src/database/db.ts` + `sql:allow-close`) sebelum menimpa `archizin.db` dan membersihkan file sidecar `-wal`/`-shm`
 
 ### Changed
 - `AppLayout.tsx`: `navItems` ditambah `{ to: "/permit-records", label: "Data Perizinan" }` — sebelumnya routing Fase 4 sudah terpasang di `App.tsx` tapi tidak ada tombol/menu navigasi yang mengarah ke sana.
@@ -103,4 +112,4 @@ Beberapa isu ditemukan & diperbaiki selama setup Fase 1 — dicatat di sini supa
 - `@tanstack/react-table` dari dependensi (Fase 7, keputusan user): tidak pernah dipakai karena paginasi dan sort dilakukan di SQL
 
 ### Security
-- (belum ada)
+- Lihat entri Security di atas (CSP, `validate_local_path`, dan `closeDb()` saat Restore).
