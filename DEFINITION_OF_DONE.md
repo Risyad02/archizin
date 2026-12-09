@@ -105,9 +105,9 @@ Saat ini hanya level 1 yang ada. Target akhir:
 
 | Level | Isi | Status | Wajib pada |
 |---|---|---|---|
-| Unit | Logika murni, validasi, helper | Ada (278 test, 34 file) | Setiap checkpoint |
-| Integrasi | Repository dan service terhadap SQLite sungguhan (file temporary) | **Belum ada** | Sebelum Fase 9 (Import/Export) dan Fase 11 (Backup/Restore) |
-| Komponen | Halaman dan form React dengan Testing Library (sudah terpasang) | **Belum ada** | Untuk form dan alur kritikal, dimulai Fase 6 |
+| Unit | Logika murni, validasi, helper | Ada (Vitest) | Setiap checkpoint |
+| Integrasi | Repository dan service terhadap SQLite sungguhan (`sql.js` in-memory) | **Ada** (`src/test/testDb.ts`, `permit-records`, `dashboard`, `rekap`, `imports`) | Setiap repository/service kritikal |
+| Komponen | Halaman dan form React dengan Testing Library (sudah terpasang) | **Belum ada** (utang #7) | Untuk form dan alur kritikal, dimulai Fase 6 |
 | Akseptansi | Skrip manual ujung ke ujung berbasis kriteria Level 3 | Belum ada | Sebelum rilis MVP |
 
 Catatan teknis yang harus diputuskan sebelum integration test pertama: akses database saat ini lewat `getDb()` yang memakai plugin Tauri, dan plugin itu tidak tersedia di lingkungan Vitest. Perlu antarmuka akses database yang bisa diganti di test (adapter ke SQLite lokal seperti `better-sqlite3` atau `sql.js`). Keputusannya dicatat sebagai ADR.
@@ -244,8 +244,8 @@ Kondisi per akhir Fase 8, dibandingkan dengan dokumen ini. Prioritas: **P0** mem
 | ~~10~~ | ~~Tombol Buat Folder manual; validasi status document_links~~ — **LUNAS Fase 6** (Checkpoint 6.6) | Fase 5 | Fase 6 | Lunas |
 | ~~11~~ | ~~resolveTargetPath return null tanpa log~~ — **LUNAS Fase 6** (bonus Checkpoint 6.6, console.warn ditambah) | Fase 5 | Bersama #4 | Lunas |
 | 12 | Tidak ada transaksi DB eksplisit pada create/update data izin (insert inti lalu nilai custom field) | Fase 4 | Sebelum Fase 9 (import massal memperbesar risikonya) | P1 |
-| 13 | Session hanya in-memory; belum diputuskan apakah cukup | Fase 2 | Sebelum rilis MVP (keputusan) | P2 |
-| 14 | `react-hook-form` dan `zod` terpasang tetapi tidak dipakai; validasi form manual per halaman | Fase 4 | Diputuskan: pakai atau hapus dari dependensi | P2 |
+| ~~13~~ | ~~Session hanya in-memory; belum diputuskan apakah cukup~~ — **DIPUTUSKAN (2026-12-09)**: tetap in-memory demi keamanan perangkat kantor | Fase 2 | Sebelum rilis MVP (keputusan) | Lunas (Keputusan) |
+| ~~14~~ | ~~`react-hook-form` dan `zod` terpasang tetapi tidak dipakai~~ — **LUNAS Tahap 0.3**: dihapus dari dependensi, validasi tetap memakai fungsi murni TS | Fase 4 | Diputuskan: pakai atau hapus dari dependensi | Lunas |
 | 15 | `buildFolderPath` memakai pemisah `\` (Windows-only) | Fase 5 | Bila keputusan cross-platform muncul | P2 |
 | 16 | Fitur "Pindah Lokasi Penyimpanan" belum ada (di luar scope Fase 5 sesuai keputusan) | Fase 5 | Sebelum rilis MVP bila pengguna butuh pindah disk; keputusan | P2 |
 | ~~17~~ | ~~Status_rules H-90/60/30/14/7 belum dipakai~~ — **LUNAS Fase 6** (Checkpoint 6.7) | Fase 4 | Fase 6 | Lunas |
@@ -253,10 +253,10 @@ Kondisi per akhir Fase 8, dibandingkan dengan dokumen ini. Prioritas: **P0** mem
 | ~~19~~ | ~~`@tanstack/react-table` ter-install tapi tidak pernah dipakai~~ — **LUNAS Fase 7** (keputusan user: dihapus dari dependensi; dipasang lagi bila suatu saat benar-benar dibutuhkan) | Fase 1 | Fase 7 | Lunas |
 | 20 | Query SQL modul `dashboard` (8 query: total, per status, per jenis izin, per tanggal berakhir, per bulan, kesehatan arsip, aktivitas, daftar perhatian) hanya diverifikasi manual dengan data uji dan skrip pembanding; belum ada integration test terhadap SQLite sungguhan (butuh ADR adapter DB, lihat §6 poin 1). Fase 8 menambah query rekap (`rekapQuery`) dan filter daftar (`searchQuery`) yang teruji sebagai teks SQL tetapi belum dijalankan terhadap SQLite di Vitest; konsistensi angka rekap dengan daftar diverifikasi manual pada 506 sel | Fase 7 | Sebelum Fase 9 (bersama #12) | P1 |
 | ~~21~~ | ~~`PermitRecordsPage` menyimpan filter di state, tidak membaca URL~~ — **LUNAS Fase 8** (8.1 dan 8.5: `listFilters.ts`, filter via URL, angka rekap menaut ke daftar terfilter) | Fase 7 | Fase 8 | Lunas |
-| 22 | `daysUntil` (`lib/dateHelpers.ts`) mem-parse `YYYY-MM-DD` sebagai UTC lalu membandingkannya dengan tengah malam lokal. Aman di UTC+7..+9 dan UTC; di zona negatif bisa menghasilkan `-0` (hari ini = `-0`), di UTC+12/+13 selisihnya lebih satu hari (hasil uji `Pacific/Auckland`: besok = 2). Perbaikan kecil: parse komponen tanggal sebagai tanggal lokal. Tidak berdampak selama target Windows/Indonesia | Fase 4 (ditemukan Fase 7) | Sebelum keputusan cross-platform atau zona di luar Indonesia | P2 |
+| ~~22~~ | ~~`daysUntil` (`lib/dateHelpers.ts`) mem-parse `YYYY-MM-DD` sebagai UTC~~ — **LUNAS Tahap 0.3**: parse komponen tanggal sebagai tanggal lokal & cegah `-0` | Fase 4 (ditemukan Fase 7) | Sebelum keputusan cross-platform atau zona di luar Indonesia | Lunas |
 | 23 | Kalimat panel Aktivitas Terbaru memakai `ENTITY_LABELS`/`ACTION_VERBS` yang ditulis manual (`dashboard/activity.ts`); entity atau aksi baru (import, backup, restore) tampil apa adanya sampai ditambahkan | Fase 7 | Saat Fase 9/11 menambah aksi audit baru | P2 |
 | ~~24~~ | ~~Baseline performa belum tercatat~~ — **LUNAS Fase 8** (8.6: diukur dengan 20.020 izin dan 12.857 dokumen; lihat §7). Menemukan dan memperbaiki query Kesehatan Arsip ±18,6 detik (indeks `document_links`, migration 0005/0006) | Fase 6 | Fase 8 | Lunas |
-| 25 | Target performa dan spesifikasi perangkat minimum belum ditetapkan; baseline di §7 hanya diukur di laptop pengembangan dengan 20.020 izin. Belum ada ukuran memori dan ukuran installer | Fase 8 | Sebelum rilis MVP (§3.5, keputusan §6 poin 3) | P1 |
+| 25 | Target performa dan spesifikasi perangkat minimum ditetapkan: **Windows 10 64-bit, Intel i3/Celeron, RAM 4 GB**, Dashboard < 1–2 detik pada 20.000 izin (keputusan 2026-12-09); tinggal verifikasi pengukuran di perangkat target | Fase 8 | Sebelum rilis MVP (§3.5) | P1 |
 
 Aturan pemeliharaan register: diperbarui di setiap penutupan fase. Utang yang lewat batas "harus lunas" tanpa dijadwalkan ulang secara tertulis menjadi penghalang penutupan fase berikutnya.
 

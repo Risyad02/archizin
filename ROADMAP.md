@@ -2,7 +2,7 @@
 
 Sumber: `05_IMPLEMENTATION_PLAN.md`. Dokumen ini yang dijaga up-to-date (centang checklist) seiring progres; `05_IMPLEMENTATION_PLAN.md` tetap sebagai arsip proposal awal.
 
-Status keseluruhan: **Fase 8 (Rekapitulasi) selesai — Fase 9 (Import/Export) berikutnya**
+Status keseluruhan: **Fase 9 (Import/Export) sedang berjalan** — Fondasi integration test `sql.js` (9.1) dan backend batch `imports` (9.3a–9.3b) selesai; berikutnya parser `.xlsx`/`.csv`, UI Wizard Import, dan Export.
 Kriteria "selesai" untuk setiap checkpoint, fase, dan rilis MVP ada di `DEFINITION_OF_DONE.md`. Sebuah item hanya boleh dicentang bila kriteria di sana terpenuhi.
 
 ## PHASE 0 — Discovery & Architecture ✅ Selesai
@@ -104,9 +104,11 @@ Permintaan user (2026-10-12): menu Rekap juga menampung file rekap manual (Excel
 - **Pembanding rekap manual dan rekap sistem** untuk periode yang sama
 Perlu keputusan: letak penyimpanan (folder arsip yang sama atau terpisah), skema tabel baru lewat migration, dan pencatatan audit.
 
-## PHASE 9 — Import/Export P1
-- [ ] Wizard import Excel/CSV (preview, mapping, validasi, ringkasan)
-- [ ] Export Excel/CSV/PDF mengikuti filter aktif
+## PHASE 9 — Import/Export P1 🔄 Sedang Berjalan
+- [x] 9.1 Infrastruktur integration test `sql.js` (`src/test/sqlClient.ts`, `testDb.ts`) + integration test `permit-records`, `dashboard`, `rekap`
+- [x] 9.3a–9.3b Backend batch `imports` (`repository.ts`, `service.ts`, `import_errors`, `undoImport` + 31 integration test)
+- [ ] Parser & validator Excel/CSV (`exceljs` / `papaparse`) + UI Wizard Import + riwayat batch
+- [ ] Export Excel/CSV/PDF (generate file `.pdf` offline ke disk, catat di `exports`) mengikuti filter aktif
 
 ## PHASE 10 — Audit Log P0 (paralel sejak Fase 2) ✅ Tercapai untuk cakupan saat ini
 - [x] Pencatatan aksi penting: `permit_records` (Fase 4); `auth`, `permit-types`, `custom-fields`, `documents`, rename folder (Fase 6)
@@ -118,7 +120,7 @@ Perlu keputusan: letak penyimpanan (folder arsip yang sama atau terpisah), skema
 
 ## PHASE 12 — Testing P0 (berjalan sepanjang fase)
 - [ ] Acceptance test MVP lengkap
-- ⚠️ 278 unit test (34 file) — mencakup semua modul inti plus `permissions`, `searchQuery`, `pagination`, `expiry`, `dashboard` (statistik, pembangun query, geometri grafik, aktivitas), `dateHelpers`, filter URL daftar izin, rekap (periode, tabel silang, pembangun query), penjagaan role dan query `audit-log`, serta runner migration. Test mock-based pertama muncul di Fase 6 Checkpoint 6.4 (`folderSync`, `documents`, `storage-settings`). Masih belum ada integration test terhadap DB SQLite sungguhan, dan belum ada test komponen React sama sekali — lihat `DEFINITION_OF_DONE.md` bagian Piramida Test untuk rencananya.
+- ⚠️ Unit & SQLite integration test (`sql.js`) sudah berjalan — mencakup logika murni, RBAC, `audit-log`, `migrate`, serta integration test repository/query untuk `permit-records`, `dashboard`, `rekap`, dan `imports`. Belum ada test komponen React (`@testing-library/react`, utang #7). Lihat `DEFINITION_OF_DONE.md` bagian Piramida Test.
 
 ## PHASE 13 — Packaging P1
 - [ ] Installer Windows (.msi/.exe)
