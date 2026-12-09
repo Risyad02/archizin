@@ -296,9 +296,19 @@ pub fn restore_backup_archive_core(
         out.sync_all().map_err(|e| e.to_string())?;
     }
     if target_db_path.exists() {
-        let _ = fs::remove_file(target_db_path);
+        fs::remove_file(target_db_path).map_err(|e| {
+            format!("Gagal menghapus file database lama sebelum restore: {e}")
+        })?;
     }
-    fs::rename(&tmp_db, target_db_path).map_err(|e| e.to_string())?;
+    for suffix in ["-wal", "-shm"] {
+        let sidecar = PathBuf::from(format!("{}{}", target_db_path.to_string_lossy(), suffix));
+        if sidecar.exists() {
+            let _ = fs::remove_file(&sidecar);
+        }
+    }
+    fs::rename(&tmp_db, target_db_path).map_err(|e| {
+        format!("Gagal menimpa file database hasil restore: {e}")
+    })?;
 
     // Ekstrak berkas arsip bila tipe full dan storage_root tersedia.
     let mut restored_archive_files = 0usize;

@@ -80,7 +80,7 @@ export async function restoreFromBackup(
   if (!backupPath.trim()) throw new Error("File backup wajib dipilih.");
 
   const settings = await getStorageSettings();
-  await repo.flushDatabaseForBackup();
+  await repo.closeDatabaseForRestore();
 
   const result = await invoke<RestoreResult>("restore_backup_archive", {
     backupPath,

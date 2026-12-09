@@ -4,7 +4,7 @@ import { seedUser } from "../../test/seed";
 import type { DbClient } from "../../test/sqlClient";
 import type { AuthUser } from "../auth/types";
 
-vi.mock("../../database/db", () => ({ getDb: vi.fn() }));
+vi.mock("../../database/db", () => ({ getDb: vi.fn(), closeDb: vi.fn() }));
 vi.mock("@tauri-apps/api/core", () => ({ invoke: vi.fn() }));
 
 import { getDb } from "../../database/db";

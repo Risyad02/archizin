@@ -13,3 +13,12 @@ export function getDb(): Promise<Database> {
   }
   return dbPromise;
 }
+
+export async function closeDb(): Promise<void> {
+  if (!dbPromise) return;
+  const db = await dbPromise;
+  dbPromise = null;
+  if (typeof (db as { close?: () => Promise<boolean> }).close === "function") {
+    await db.close();
+  }
+}

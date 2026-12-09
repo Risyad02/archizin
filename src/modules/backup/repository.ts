@@ -1,10 +1,16 @@
-import { getDb } from "../../database/db";
+import { getDb, closeDb } from "../../database/db";
 import type { BackupRecordRow, BackupType } from "./types";
 
 export async function flushDatabaseForBackup(): Promise<void> {
   const db = await getDb();
   // Memastikan halaman WAL tertulis ke archizin.db sebelum file disalin ke arsip backup.
   await db.select("PRAGMA wal_checkpoint(TRUNCATE)");
+}
+
+export async function closeDatabaseForRestore(): Promise<void> {
+  await flushDatabaseForBackup();
+  // Menutup connection pool sqlx agar file archizin.db tidak terkunci di Windows saat ditimpa.
+  await closeDb();
 }
 
 export async function insertBackupRecord(params: {
