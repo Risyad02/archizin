@@ -26,6 +26,8 @@ tauri-plugin-sql = { version = "2.4.1", features = ["sqlite"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 argon2 = { version = "0.5.3", features = ["std"] }
+zip = "2"
+sha2 = "0.10"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

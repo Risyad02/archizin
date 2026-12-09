@@ -12,6 +12,7 @@ const navItems: { to: string; label: string; action: Action }[] = [
   { to: "/rekap", label: "Rekapitulasi", action: "record:read" },
   { to: "/import", label: "Impor Data", action: "import:run" },
   { to: "/audit-log", label: "Log Aktivitas", action: "audit:view" },
+  { to: "/backup", label: "Backup & Restore", action: "backup:manage" },
 ];
 
 export function AppLayout() {

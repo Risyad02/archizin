@@ -18,6 +18,7 @@ import { AuditLogPage } from "./modules/audit-log/pages/AuditLogPage";
 import { DashboardPage } from "./modules/dashboard/pages/DashboardPage";
 import { RekapPage } from "./modules/rekap/pages/rekapPage";
 import { ImportPage } from "./modules/imports/pages/ImportPage";
+import { BackupPage } from "./modules/backup/pages/BackupPage";
 
 type BootState = "needs-admin" | "needs-storage" | "ready";
 
@@ -71,6 +72,9 @@ function App() {
             </Route>
             <Route element={<PermissionRoute action="audit:view" />}>
               <Route path="/audit-log" element={<AuditLogPage />} />
+            </Route>
+            <Route element={<PermissionRoute action="backup:manage" />}>
+              <Route path="/backup" element={<BackupPage />} />
             </Route>
             <Route element={<PermissionRoute action="permit_type:manage" />}>
               <Route path="/jenis-izin" element={<PermitTypesPage />} />

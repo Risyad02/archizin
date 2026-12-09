@@ -1,3 +1,5 @@
+mod backup;
+
 use std::fs::{self, OpenOptions};
 use std::io::Write;
 use std::path::{Component, Path, PathBuf};
@@ -143,6 +145,86 @@ fn open_system_log_dir(app_handle: tauri::AppHandle) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+fn resolve_db_path(app_handle: &tauri::AppHandle) -> Result<PathBuf, String> {
+    if let Ok(cfg_dir) = app_handle.path().app_config_dir() {
+        let candidate = cfg_dir.join("archizin.db");
+        if candidate.is_file() {
+            return Ok(candidate);
+        }
+    }
+    if let Ok(data_dir) = app_handle.path().app_data_dir() {
+        let candidate = data_dir.join("archizin.db");
+        if candidate.is_file() {
+            return Ok(candidate);
+        }
+    }
+    app_handle
+        .path()
+        .app_config_dir()
+        .map(|d| d.join("archizin.db"))
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn create_backup_archive(
+    app_handle: tauri::AppHandle,
+    backup_type: String,
+    storage_root: Option<String>,
+    output_path: String,
+) -> Result<backup::BackupResult, String> {
+    let out_path = validate_local_path(&output_path)?;
+    let root_path = match storage_root {
+        Some(ref s) if !s.trim().is_empty() => Some(validate_local_path(s)?),
+        _ => None,
+    };
+    let db_path = resolve_db_path(&app_handle)?;
+    let version = app_handle.package_info().version.to_string();
+    backup::create_backup_archive_core(
+        &backup_type,
+        &db_path,
+        root_path.as_deref(),
+        &out_path,
+        &version,
+    )
+}
+
+#[tauri::command]
+fn inspect_backup_archive(backup_path: String) -> Result<backup::BackupInspection, String> {
+    let validated = validate_local_path(&backup_path)?;
+    backup::inspect_backup_archive_core(&validated)
+}
+
+#[tauri::command]
+fn restore_backup_archive(
+    app_handle: tauri::AppHandle,
+    backup_path: String,
+    storage_root: Option<String>,
+    auto_backup_dir: Option<String>,
+) -> Result<backup::RestoreResult, String> {
+    let validated_backup = validate_local_path(&backup_path)?;
+    let root_path = match storage_root {
+        Some(ref s) if !s.trim().is_empty() => Some(validate_local_path(s)?),
+        _ => None,
+    };
+    let auto_dir = match auto_backup_dir {
+        Some(ref s) if !s.trim().is_empty() => validate_local_path(s)?,
+        _ => app_handle
+            .path()
+            .app_local_data_dir()
+            .map_err(|e| e.to_string())?
+            .join("auto-backups"),
+    };
+    let db_path = resolve_db_path(&app_handle)?;
+    let version = app_handle.package_info().version.to_string();
+    backup::restore_backup_archive_core(
+        &validated_backup,
+        &db_path,
+        &auto_dir,
+        root_path.as_deref(),
+        &version,
+    )
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -158,7 +240,10 @@ pub fn run() {
             open_in_default_app,
             append_system_log,
             get_system_log_dir,
-            open_system_log_dir
+            open_system_log_dir,
+            create_backup_archive,
+            inspect_backup_archive,
+            restore_backup_archive
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
