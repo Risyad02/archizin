@@ -1,8 +1,14 @@
+use std::fs::{self, OpenOptions};
+use std::io::Write;
 use std::path::{Component, Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
 use argon2::password_hash::{SaltString, rand_core::OsRng};
+use tauri::Manager;
 use tauri_plugin_fs::FsExt;
 use tauri_plugin_opener::OpenerExt;
+
+const MAX_LOG_BYTES: u64 = 2 * 1024 * 1024;
 
 fn validate_local_path(raw: &str) -> Result<PathBuf, String> {
     let trimmed = raw.trim();
@@ -70,6 +76,73 @@ fn open_in_default_app(app_handle: tauri::AppHandle, path: String) -> Result<(),
         .map_err(|e| e.to_string())
 }
 
+fn sanitize_log_field(raw: &str) -> String {
+    raw.replace(['\r', '\n', '\0'], " ").trim().to_string()
+}
+
+fn write_log_line(log_dir: &Path, level: &str, source: &str, message: &str) -> Result<(), String> {
+    fs::create_dir_all(log_dir).map_err(|e| e.to_string())?;
+    let log_file = log_dir.join("archizin.log");
+
+    if let Ok(meta) = fs::metadata(&log_file) {
+        if meta.len() >= MAX_LOG_BYTES {
+            let rotated = log_dir.join("archizin.log.1");
+            let _ = fs::remove_file(&rotated);
+            let _ = fs::rename(&log_file, &rotated);
+        }
+    }
+
+    let ts = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let clean_level = match level.trim().to_uppercase().as_str() {
+        "ERROR" => "ERROR",
+        "WARN" => "WARN",
+        _ => "INFO",
+    };
+    let clean_source = sanitize_log_field(source);
+    let clean_message = sanitize_log_field(message);
+
+    let mut file = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&log_file)
+        .map_err(|e| e.to_string())?;
+    writeln!(file, "[{ts}] [{clean_level}] [{clean_source}] {clean_message}")
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn append_system_log(
+    app_handle: tauri::AppHandle,
+    level: String,
+    source: String,
+    message: String,
+) -> Result<(), String> {
+    let log_dir = app_handle.path().app_log_dir().map_err(|e| e.to_string())?;
+    write_log_line(&log_dir, &level, &source, &message)
+}
+
+#[tauri::command]
+fn get_system_log_dir(app_handle: tauri::AppHandle) -> Result<String, String> {
+    let log_dir = app_handle.path().app_log_dir().map_err(|e| e.to_string())?;
+    fs::create_dir_all(&log_dir).map_err(|e| e.to_string())?;
+    log_dir
+        .to_str()
+        .map(|s| s.to_string())
+        .ok_or_else(|| "Path folder log bukan UTF-8 yang sah".to_string())
+}
+
+#[tauri::command]
+fn open_system_log_dir(app_handle: tauri::AppHandle) -> Result<(), String> {
+    let log_dir = get_system_log_dir(app_handle.clone())?;
+    app_handle
+        .opener()
+        .open_path(&log_dir, None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -82,7 +155,10 @@ pub fn run() {
             verify_password,
             grant_storage_scope,
             grant_file_scope,
-            open_in_default_app
+            open_in_default_app,
+            append_system_log,
+            get_system_log_dir,
+            open_system_log_dir
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
@@ -90,7 +166,8 @@ pub fn run() {
 
 #[cfg(test)]
 mod tests {
-    use super::validate_local_path;
+    use super::{validate_local_path, write_log_line};
+    use std::fs;
 
     #[test]
     fn rejects_empty_or_whitespace_path() {
@@ -107,5 +184,15 @@ mod tests {
     #[test]
     fn accepts_normal_windows_path() {
         assert!(validate_local_path(r"D:\ArchIzin\SIUP\2026\izin.pdf").is_ok());
+    }
+
+    #[test]
+    fn writes_sanitized_system_log_line() {
+        let dir = std::env::temp_dir().join("archizin_log_test");
+        let _ = fs::remove_dir_all(&dir);
+        write_log_line(&dir, "error", "folderSync", "baris 1\nbaris 2").unwrap();
+        let content = fs::read_to_string(dir.join("archizin.log")).unwrap();
+        assert!(content.contains("[ERROR] [folderSync] baris 1 baris 2"));
+        let _ = fs::remove_dir_all(&dir);
     }
 }

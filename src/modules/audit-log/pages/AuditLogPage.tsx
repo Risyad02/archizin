@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getRecentAuditLogs } from "../service";
 import { useAuthStore } from "../../../store/authStore";
+import { openSystemLogFolder } from "../../../lib/logger";
 import type { AuditLogEntry } from "../types";
 
 const ACTION_LABELS: Record<string, string> = {
@@ -21,6 +23,9 @@ const ENTITY_LABELS: Record<string, string> = {
   custom_field_definitions: "Field Tambahan",
   document_links: "Dokumen",
   permit_record_folder: "Folder Arsip",
+  imports: "Batch Impor",
+  exports: "Ekspor Data",
+  backup_records: "Backup & Restore",
   users: "Pengguna",
   auth: "Sesi Login",
 };
@@ -72,6 +77,7 @@ function AuditLogRow({ entry }: { entry: AuditLogEntry }) {
 
 export function AuditLogPage() {
   const currentUser = useAuthStore((s) => s.currentUser);
+  const [logError, setLogError] = useState<string | null>(null);
 
   const { data: entries = [], isLoading } = useQuery({
     queryKey: ["audit-log"],
@@ -79,10 +85,35 @@ export function AuditLogPage() {
     enabled: Boolean(currentUser),
   });
 
+  async function handleOpenSystemLog() {
+    setLogError(null);
+    try {
+      await openSystemLogFolder();
+    } catch (err) {
+      setLogError(err instanceof Error ? err.message : "Gagal membuka folder log sistem");
+    }
+  }
+
   return (
     <div className="panel">
-      <h1 className="mb-1 text-xl font-semibold">Log Aktivitas</h1>
-      <p className="section-title mb-4">200 aktivitas terbaru</p>
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h1 className="mb-1 text-xl font-semibold">Log Aktivitas</h1>
+          <p className="section-title mb-0">200 aktivitas terbaru</p>
+        </div>
+        <button
+          type="button"
+          className="btn-secondary btn-sm"
+          onClick={() => void handleOpenSystemLog()}
+        >
+          Buka Folder Log Sistem
+        </button>
+      </div>
+      {logError && (
+        <p role="alert" className="mb-3 text-sm text-danger">
+          {logError}
+        </p>
+      )}
 
       {isLoading ? (
         <p className="text-sm text-ink-muted">Memuat...</p>

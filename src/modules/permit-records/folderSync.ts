@@ -6,6 +6,7 @@ import {
   renameFolder,
   type FolderPatternData,
 } from "../../lib/filesystem";
+import { logSystemError, logSystemWarn } from "../../lib/logger";
 
 export interface PermitFolderIdentity {
   permitTypeCode: string;
@@ -49,10 +50,11 @@ async function resolveTargetPath(identity: PermitFolderIdentity): Promise<string
   try {
     return await resolveTargetPathOrThrow(identity);
   } catch (err) {
-    // Perbaikan U-09: dulu diam total. Sekarang minimal ada jejak di console untuk
-    // jalur otomatis (ensurePermitFolder/checkFolderRenameNeeded) yang memang sengaja
-    // non-blocking — jalur manual (createFolderNow) melempar pesan asli ke pemanggil.
-    console.warn("Folder belum bisa ditentukan:", err instanceof Error ? err.message : err);
+    // Perbaikan U-09 + Tahap 2.1: error non-blocking dicatat ke console dan system log file.
+    void logSystemWarn(
+      "folderSync",
+      `Folder belum bisa ditentukan: ${err instanceof Error ? err.message : String(err)}`
+    );
     return null;
   }
 }
@@ -73,7 +75,7 @@ export async function ensurePermitFolder(
     await ensureFolderExists(folderPath);
     return folderPath;
   } catch (err) {
-    console.error("Gagal membuat folder izin:", err);
+    void logSystemError("folderSync", `Gagal membuat folder izin: ${err instanceof Error ? err.message : String(err)}`);
     return null;
   }
 }
