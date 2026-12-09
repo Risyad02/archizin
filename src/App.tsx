@@ -16,7 +16,7 @@ import { getStorageSettings } from "./modules/storage-settings/service"; // gant
 import { grantStorageScope } from "./lib/filesystem";import { SetupStoragePage } from "./modules/storage-settings/pages/SetupStoragePage";
 import { AuditLogPage } from "./modules/audit-log/pages/AuditLogPage";
 import { DashboardPage } from "./modules/dashboard/pages/DashboardPage";
-import { RekapPage } from "./modules/rekap/pages/rekapPage";
+import { RekapPage } from "./modules/rekap/pages/RekapPage";
 import { ImportPage } from "./modules/imports/pages/ImportPage";
 import { BackupPage } from "./modules/backup/pages/BackupPage";
 

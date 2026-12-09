@@ -10,8 +10,8 @@ import {
   type PeriodKind,
 } from "../periods";
 import type { RekapGrouping } from "../crossTab";
-import { Segmented, type SegmentedOption } from "../components/segmented";
-import { RekapTableView } from "../components/rekapTableView";
+import { Segmented, type SegmentedOption } from "../components/Segmented";
+import { RekapTableView } from "../components/RekapTableView";
 import { rekapCellHref, type RekapCellTarget } from "../cellLinks";
 import { useAuthStore } from "../../../store/authStore";
 import { can } from "../../../lib/permissions";

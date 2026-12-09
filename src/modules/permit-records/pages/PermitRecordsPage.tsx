@@ -7,8 +7,6 @@ import { getPermitRecordsPage, deletePermitRecord } from "../service";
 import { getAllPermitTypes } from "../../permit-types/service";
 import { getStatusOptions } from "../../permit-status/service";
 import { getActiveStatusRules } from "../../permit-status/service";
-import { computeExpiryBadge } from "../../permit-status/expiry";
-import { ExpiryIndicator } from "../../permit-status/components/ExpiryIndicator";
 import { useAuthStore } from "../../../store/authStore";
 import { can } from "../../../lib/permissions";
 import { useDebouncedValue } from "../../../lib/useDebouncedValue";
@@ -24,6 +22,8 @@ import {
 import { parseListFilters, countActiveFilters, type ListFilters } from "../listFilters";
 import { ExportActions } from "../../exports/components/ExportActions";
 import { exportPermitRecords } from "../../exports/service";
+import { PermitFilterPanel } from "../components/PermitFilterPanel";
+import { PermitRecordsTable } from "../components/PermitRecordsTable";
 import type { PermitRecord } from "../types";
 
 const SORT_OPTIONS: { value: PermitRecordSortBy; label: string }[] = [
@@ -209,167 +209,53 @@ function PermitRecordsInner({ initial }: { initial: ListFilters }) {
         </div>
       </div>
 
-      {/* Panel filter: disembunyikan di balik tombol Filter */}
       {filterOpen && (
-        <div id="filter-panel" className="item-row mb-4">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <div>
-              <label htmlFor="filterPermitType" className="field-label">
-                Jenis Izin
-              </label>
-              <select
-                id="filterPermitType"
-                className="field-input w-full"
-                value={permitTypeFilter}
-                onChange={(e) => {
-                  setPermitTypeFilter(e.target.value === "all" ? "all" : Number(e.target.value));
-                  setPage(1);
-                }}
-              >
-                <option value="all">Semua Jenis Izin</option>
-                {/* Jenis izin nonaktif hanya ditampilkan bila sedang dipilih (mis. dari tautan rekap). */}
-                {permitTypes
-                  .filter((pt) => pt.is_active || pt.id === permitTypeFilter)
-                  .map((pt) => (
-                    <option key={pt.id} value={pt.id}>
-                      {pt.is_active ? pt.name : `${pt.name} (nonaktif)`}
-                    </option>
-                  ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="filterStatus" className="field-label">
-                Status
-              </label>
-              <select
-                id="filterStatus"
-                className="field-input w-full"
-                value={statusFilter}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setStatusFilter(value === "all" || value === "none" ? value : Number(value));
-                  setPage(1);
-                }}
-              >
-                <option value="all">Semua Status</option>
-                <option value="none">Tanpa status</option>
-                {statuses.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label htmlFor="filterTahun" className="field-label">
-                Tahun
-              </label>
-              <input
-                id="filterTahun"
-                type="number"
-                className="field-input w-full"
-                placeholder="mis. 2026"
-                value={tahunFilter}
-                onChange={(e) => {
-                  setTahunFilter(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="filterTerbitFrom" className="field-label">
-                Terbit Dari
-              </label>
-              <input
-                id="filterTerbitFrom"
-                type="date"
-                className="field-input w-full"
-                value={tanggalTerbitFrom}
-                onChange={(e) => {
-                  setTanggalTerbitFrom(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="filterTerbitTo" className="field-label">
-                Terbit Sampai
-              </label>
-              <input
-                id="filterTerbitTo"
-                type="date"
-                className="field-input w-full"
-                value={tanggalTerbitTo}
-                onChange={(e) => {
-                  setTanggalTerbitTo(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="filterBerakhirFrom" className="field-label">
-                Berakhir Dari
-              </label>
-              <input
-                id="filterBerakhirFrom"
-                type="date"
-                className="field-input w-full"
-                value={tanggalBerakhirFrom}
-                onChange={(e) => {
-                  setTanggalBerakhirFrom(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="filterBerakhirTo" className="field-label">
-                Berakhir Sampai
-              </label>
-              <input
-                id="filterBerakhirTo"
-                type="date"
-                className="field-input w-full"
-                value={tanggalBerakhirTo}
-                onChange={(e) => {
-                  setTanggalBerakhirTo(e.target.value);
-                  setPage(1);
-                }}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="filterNoDate" className="field-label">
-                Kelengkapan Tanggal
-              </label>
-              <select
-                id="filterNoDate"
-                className="field-input w-full"
-                value={noDateFilter}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setNoDateFilter(value === "terbit" || value === "berakhir" ? value : "");
-                  setPage(1);
-                }}
-              >
-                <option value="">Semua</option>
-                <option value="terbit">Tanpa tanggal terbit</option>
-                <option value="berakhir">Tanpa tanggal berakhir</option>
-              </select>
-            </div>
-          </div>
-
-          {activeFilterCount > 0 && (
-            <button type="button" className="btn-text mt-3 text-sm" onClick={resetFilters}>
-              Reset Filter
-            </button>
-          )}
-        </div>
+        <PermitFilterPanel
+          permitTypes={permitTypes}
+          statuses={statuses}
+          permitTypeFilter={permitTypeFilter}
+          statusFilter={statusFilter}
+          tahunFilter={tahunFilter}
+          tanggalTerbitFrom={tanggalTerbitFrom}
+          tanggalTerbitTo={tanggalTerbitTo}
+          tanggalBerakhirFrom={tanggalBerakhirFrom}
+          tanggalBerakhirTo={tanggalBerakhirTo}
+          noDateFilter={noDateFilter}
+          activeFilterCount={activeFilterCount}
+          onPermitTypeChange={(val) => {
+            setPermitTypeFilter(val);
+            setPage(1);
+          }}
+          onStatusChange={(val) => {
+            setStatusFilter(val);
+            setPage(1);
+          }}
+          onTahunChange={(val) => {
+            setTahunFilter(val);
+            setPage(1);
+          }}
+          onTerbitFromChange={(val) => {
+            setTanggalTerbitFrom(val);
+            setPage(1);
+          }}
+          onTerbitToChange={(val) => {
+            setTanggalTerbitTo(val);
+            setPage(1);
+          }}
+          onBerakhirFromChange={(val) => {
+            setTanggalBerakhirFrom(val);
+            setPage(1);
+          }}
+          onBerakhirToChange={(val) => {
+            setTanggalBerakhirTo(val);
+            setPage(1);
+          }}
+          onNoDateChange={(val) => {
+            setNoDateFilter(val);
+            setPage(1);
+          }}
+          onReset={resetFilters}
+        />
       )}
 
       {/* Kontrol sort dan ukuran halaman */}
@@ -433,79 +319,12 @@ function PermitRecordsInner({ initial }: { initial: ListFilters }) {
             Menampilkan {rangeStart}-{rangeEnd} dari {total} data
           </p>
 
-          {/* Layar lebar: tabel */}
-          <div className="hidden overflow-x-auto md:block">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-line text-ink-muted">
-                  <th className="px-3 py-2 font-medium">Nomor Izin</th>
-                  <th className="px-3 py-2 font-medium">Pemohon</th>
-                  <th className="px-3 py-2 font-medium">Jenis Izin</th>
-                  <th className="px-3 py-2 font-medium">Status</th>
-                  <th className="px-3 py-2 font-medium">Berlaku s.d.</th>
-                  <th className="px-3 py-2">
-                    <span className="sr-only">Aksi</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {records.map((r) => (
-                  <tr key={r.id} className="border-b border-line last:border-0 hover:bg-accent-soft/40">
-                    <td className="data-code px-3 py-3">{r.nomor_izin}</td>
-                    <td className="px-3 py-3">{r.nama_pemohon}</td>
-                    <td className="px-3 py-3">{r.permit_type_name}</td>
-                    <td className="px-3 py-3 font-medium" style={{ color: r.status_color ?? undefined }}>
-                      {r.status_label}
-                    </td>
-                    <td className="px-3 py-3">
-                      {r.tanggal_berakhir ?? "-"}
-                      <ExpiryIndicator badge={computeExpiryBadge(r.tanggal_berakhir, statusRules, r.status_code)} />
-                    </td>
-                    <td className="px-3 py-3">
-                      <div className="flex justify-end gap-2">
-                        <Link to={`/permit-records/${r.id}`} className="btn-secondary btn-sm">
-                          Detail
-                        </Link>
-                        {can(currentUser?.role, "record:delete") && (
-                          <button type="button" className="btn-danger btn-sm" onClick={() => handleDelete(r)}>
-                            Hapus
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Layar sempit: kartu */}
-          <ul className="space-y-3 md:hidden">
-            {records.map((r) => (
-              <li key={r.id} className="item-row">
-                <p className="data-code">{r.nomor_izin}</p>
-                <p className="font-medium">{r.nama_pemohon}</p>
-                <p className="text-sm text-ink-muted">{r.permit_type_name}</p>
-                <p className="mt-1 text-sm">
-                  <span className="font-medium" style={{ color: r.status_color ?? undefined }}>
-                    {r.status_label}
-                  </span>
-                  <span className="text-ink-muted"> · s.d. {r.tanggal_berakhir ?? "-"}</span>
-                  <ExpiryIndicator badge={computeExpiryBadge(r.tanggal_berakhir, statusRules, r.status_code)} />
-                </p>
-                <div className="mt-3 flex gap-2">
-                  <Link to={`/permit-records/${r.id}`} className="btn-secondary btn-sm">
-                    Detail
-                  </Link>
-                  {can(currentUser?.role, "record:delete") && (
-                    <button type="button" className="btn-danger btn-sm" onClick={() => handleDelete(r)}>
-                      Hapus
-                    </button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <PermitRecordsTable
+            records={records}
+            statusRules={statusRules}
+            userRole={currentUser?.role}
+            onDelete={handleDelete}
+          />
 
           <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
         </>
