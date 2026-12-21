@@ -257,7 +257,7 @@ Register Pra-13.0. P0 memblokir rilis, P1 harus lunas sebelum tenggat dan P2 dij
 | 20 | **Menunggu verifikasi hijau** pada awal Pra-13.0. Vitest lulus pada `f4fbd15`, termasuk `dashboard.repository.integration.test.ts`, `rekap.repository.integration.test.ts` dan `searchPermitRecords.integration.test.ts` (ROADMAP, Pra-Fase 13). Penutupan menunggu verifikasi pemilik. | Fase 7 | Sebelum Fase 9 | P1 |
 | ~~21~~ | ~~`PermitRecordsPage` menyimpan filter di state, tidak membaca URL~~ — **LUNAS Fase 8** (8.1 dan 8.5: `listFilters.ts`, filter via URL, angka rekap menaut ke daftar terfilter) | Fase 7 | Fase 8 | Lunas |
 | ~~22~~ | ~~`daysUntil` (`lib/dateHelpers.ts`) mem-parse `YYYY-MM-DD` sebagai UTC~~ — **LUNAS Tahap 0.3**: parse komponen tanggal sebagai tanggal lokal & cegah `-0` | Fase 4 (ditemukan Fase 7) | Sebelum keputusan cross-platform atau zona di luar Indonesia | Lunas |
-| 23 | `dashboard/activity.ts:3–27` sudah memuat verba import, export, backup dan restore. Label `backup_records` masih belum ada (`backup/service.ts:93–97`). | Fase 7 | Fase 9/11 | P2 |
+| 23 | `dashboard/activity.ts:3–27` sudah memuat verba import, export, backup dan restore. Label `backup_records` masih belum ada. | Fase 7 | Fase 9/11 | P2 |
 | ~~24~~ | ~~Baseline performa belum tercatat~~ — **LUNAS Fase 8** (8.6: diukur dengan 20.020 izin dan 12.857 dokumen; lihat §7). Menemukan dan memperbaiki query Kesehatan Arsip ±18,6 detik (indeks `document_links`, migration 0005/0006) | Fase 6 | Fase 8 | Lunas |
 | 25 | Target performa dan spesifikasi perangkat minimum ditetapkan: **Windows 10 64-bit, Intel i3/Celeron, RAM 4 GB**, Dashboard < 1–2 detik pada 20.000 izin (keputusan 2026-12-09); **pengukuran masih terbuka** di perangkat target | Fase 8 | Sebelum rilis MVP (§3.5) | P1 |
 

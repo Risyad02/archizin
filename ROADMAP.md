@@ -58,7 +58,7 @@ Kriteria "selesai" untuk setiap checkpoint, fase, dan rilis MVP ada di `DEFINITI
 - [x] 3 command Rust custom (`grant_storage_scope`, `grant_file_scope`, `open_in_default_app`) karena scope plugin `fs`/`opener` bersifat statis — lihat `CLAUDE.md` §3 dan §13
 - [x] Penyeragaman UI + responsif untuk semua halaman (design system diperluas: `btn-secondary`, `btn-danger`, `btn-sm`, `field-label`, `section-title`, `item-row`; sidebar jadi bar atas di layar sempit; tabel jadi kartu di layar sempit); font IBM Plex di-bundle lokal via `@fontsource` (aplikasi offline)
 - [x] Lint/typecheck/unit test bersih (35 test, 5 file) + uji manual end-to-end lolos
-- [x] 6.6 Validasi status tautan dokumen (`permit-records/documents/service.ts:74–103`).
+- [x] 6.6 Validasi status tautan dokumen (lihat Fase 6).
 - [x] 6.6 Pembuatan folder manual untuk data tanpa lokasi (`permit-records/service.ts:239–254`).
 - [ ] Fitur "Pindah Lokasi Penyimpanan" (pindah folder fisik + update semua path di DB) — **di luar scope Fase 5** sesuai keputusan desain
 - Riwayat utang filesystem dan audit ada di DoD §5 #2–5, #8–11 dan #15.
