@@ -35,4 +35,4 @@ Pada instalasi baru, buat admin pertama, pilih lokasi penyimpanan, lalu login (`
 - [CLAUDE](CLAUDE.md) untuk aturan perubahan dan pengalaman teknis.
 - [CHANGELOG](CHANGELOG.md) untuk riwayat fitur dan perbaikan.
 - [Definition of Done](DEFINITION_OF_DONE.md) untuk gate, utang dan keputusan.
-- Dokumen tambahan di `docs/` dikelola lokal sesuai `.gitignore:28`.
+- [Indeks dokumentasi](docs/README.md) untuk panduan pengguna, acuan teknis dan keputusan proyek yang dilacak Git.
