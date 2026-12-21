@@ -25,5 +25,8 @@ src-tauri/target/
 *.njsproj
 *.sln
 *.sw?
-docs
+*:Zone.Identifier
+*.Zone.Identifier
+# salinan lama CLAUDE.md; riwayatnya ada di commit 572bc26
+docs/07_FOUNDATION_WALKTHROUGH.md
 audit-report

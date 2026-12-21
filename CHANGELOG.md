@@ -9,7 +9,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), dengan kategor
 - Dokumen Fase 0 (Discovery & Architecture): technology evaluation, architecture proposal, database proposal, UI/UX proposal, implementation plan
 - `ROADMAP.md`, `CLAUDE.md`, tutorial `06_GETTING_STARTED_TAURI.md` dan `07_FOUNDATION_WALKTHROUGH.md`
 - Fase 1 (Foundation) selesai: scaffold project Tauri v2 + React + TS, struktur folder modul, migration runner TypeScript + migration baseline `0001_init.sql` (21 tabel + index + seed roles/permit_status), setup ESLint (flat config)/typecheck/Vitest
-- `.gitignore`: `docs/` sengaja dikeluarkan dari repo (dipakai lokal saja, tidak di-push)
+- Pada Fase 1, `docs/` dikelola lokal. Kebijakan ini berubah pada ADR-006.
 - Fase 2 (Authentication) selesai: command Rust `hash_password`/`verify_password` (argon2), modul `src/modules/auth/` (types/repository/service + test), state global `authStore` (Zustand), alur "Setup Admin Pertama" (kalau tabel users kosong) → Login, `react-router-dom` terpasang
 - Fase 3 (Permit Types & Custom Fields) selesai: modul `permit-types` & `custom-fields` (types/repository/service + test), routing (`HashRouter`, `ProtectedRoute`/`AdminRoute`, `AppLayout` sidebar), halaman `PermitTypesPage`/`PermitTypeDetailPage`, data-fetching dipindah ke TanStack Query (`useQuery`), design system `src/index.css` (palet kertas/tinta/teal, IBM Plex Sans & Mono, component classes `btn-primary`/`field-input`/`panel`/`data-code`/`nav-item`)
 - **Fase 4 (Permit Records) selesai**: modul `permit-records` (types/repository/service + test) dengan validasi field inti & field dinamis, helper generik `src/lib/audit.ts` (`logAudit`) dan `src/lib/dateHelpers.ts` (`deriveTahunBulan`, `daysUntil`), komponen `DynamicFieldInput` (merender input sesuai `field_type`), 3 halaman (`PermitRecordsPage` — list+filter+hapus, `PermitRecordFormPage` — create+edit dalam satu komponen, `PermitRecordDetailPage`), routing baru di `App.tsx` (`/permit-records`, `/permit-records/new`, `/permit-records/:id/edit`, `/permit-records/:id`)
@@ -46,6 +46,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), dengan kategor
 - Menutup celah `os error 5 (Access is denied)` saat Restore di Windows melalui `closeDb()` (`src/database/db.ts` + `sql:allow-close`) sebelum menimpa `archizin.db` dan membersihkan file sidecar `-wal`/`-shm`
 
 ### Changed
+- PR-C0 menghapus aturan `docs` dari `.gitignore` agar dokumentasi yang disetujui dapat ditinjau di Git. Enam dokumen awal masuk `docs/arsip/`. Metadata Windows dan salinan lama panduan agent tetap diabaikan (ADR-006 dan ADR-007).
 - Pra-13.0 menyelaraskan panduan agent, README, ROADMAP dan Register Utang. Hasil baseline ada di ROADMAP bagian Pra-Fase 13.
 - Adapter test menolak transaksi lintas panggilan plugin SQL karena pool tidak menjamin satu koneksi (`63353d0`).
 - React Hook Form dan Zod dihapus dari dependensi yang tidak digunakan (`22b702e`).

@@ -9,9 +9,9 @@ ArchIzin — aplikasi desktop offline untuk mengelola data perizinan, arsip/doku
 Fase 0–11 tercatat selesai untuk cakupan MVP. Akseptansi Fase 12 masih terbuka. Lihat [ROADMAP](ROADMAP.md) bagian Pra-Fase 13 untuk status Pra-13.0, usulan stabilisasi dan packaging Fase 13. Gate rilis mengikuti DoD §3.9.
 
 Dokumen acuan wajib dibaca sebelum kerja di area terkait:
-- `docs/ARCHITECTURE.md` (turunan dari `02_ARCHITECTURE_PROPOSAL.md`) — versi lokal, tidak di-commit ke git (lihat §13)
-- `docs/DATABASE.md` + `docs/ERD.md` (turunan dari `03_DATABASE_PROPOSAL.md`) — versi lokal
-- `docs/UI_UX.md` (turunan dari `04_UI_UX_PROPOSAL.md`) — versi lokal
+- [Indeks dokumentasi](docs/README.md) dan [keputusan arsitektur](docs/DECISIONS.md)
+- [Arsitektur](docs/ARCHITECTURE.md) dan [database](docs/DATABASE.md) untuk perubahan teknis
+- Untuk UI, periksa `src/index.css` dan §13. Lihat [rencana dokumentasi](docs/agent/RENCANA_DOKUMENTASI.md) untuk dokumen yang belum tersedia.
 - `ROADMAP.md` — fase mana yang sedang aktif
 - `CHANGELOG.md` — histori perubahan **dan histori bug/fix penting** (bagian `Fixed`) — baca dulu sebelum debug sesuatu yang terasa familiar, kemungkinan sudah pernah terjadi & didokumentasikan
 - `DEFINITION_OF_DONE.md` — kriteria "selesai" per checkpoint, fase, dan rilis MVP, plus register utang teknis. WAJIB dicek sebelum menutup checkpoint atau fase.
@@ -110,7 +110,7 @@ Jika tidak yakin soal sesuatu: cek dokumentasi resmi → cek apakah package/libr
 
 ## 11. Development Commands
 
-Lihat `06_GETTING_STARTED_TAURI.md` untuk daftar lengkap. Ringkas:
+Lihat [README](README.md) dan [panduan kontribusi](CONTRIBUTING.md) untuk perintah pengembangan.
 - `npm run tauri dev` — jalankan app mode development
 - `npm run tauri build` — build installer produksi
 - `npm test` — unit test (`vitest run --passWithNoTests`)
@@ -137,7 +137,7 @@ Isu-isu berikut sudah pernah terjadi & diperbaiki. Baca sebelum menganggap sesua
 - **Tailwind CSS v4 tidak punya CLI `init` lagi.** Jangan pernah sarankan/jalankan `npx tailwindcss init -p` — akan gagal dengan "could not determine executable to run". Gunakan `@tailwindcss/vite` + `@import "tailwindcss";` di CSS.
 - **`React.StrictMode` menjalankan `useEffect` dua kali di development** — ini bukan bug React, ini sengaja (untuk mendeteksi side-effect tidak aman). Kalau ada inisialisasi satu-kali (koneksi DB, migration) yang dipanggil dari `useEffect`, WAJIB pakai pola singleton berbasis **Promise yang di-cache** (bukan cuma hasil resolved-nya), dan migration SQL WAJIB idempotent. Lihat `src/database/db.ts` sebagai referensi pola yang benar.
 - **ESLint modern pakai flat config** (`eslint.config.js`), bukan `.eslintrc.cjs`/`.eslintrc.json`. Kalau menambah plugin ESLint baru, tambahkan lewat format flat config ini.
-- **`docs/` sengaja tidak masuk git** (ada di `.gitignore`) — ini keputusan sadar dari user, bukan kelalaian. Tetap pelihara isinya secara lokal untuk referensi, tapi jangan heran kalau tidak muncul di `git status`/riwayat commit.
+- **Dokumentasi dilacak Git** sejak ADR-006. Gunakan [indeks](docs/README.md) untuk menemukan acuan aktif. Proposal di `docs/arsip/` hanya untuk riwayat (ADR-007).
 - **`cargo add <crate>` tanpa versi bisa mengambil release candidate yang API-nya belum stabil.** Ini terjadi pada `argon2` — versi default yang ter-install (`0.6.0`) adalah RC dengan API `SaltString`/`rand_core` yang berubah-ubah antar sub-versi & fitur default yang berbeda dari versi stabil sebelumnya, menyebabkan 3 ronde error berantai (`unresolved import`, argumen method berubah, `OsRng` tidak ketemu). **Solusi final: pin `argon2 = { version = "0.5.3", features = ["std"] }`** — versi stabil, dipakai luas, terverifikasi jalan di project ini. Pelajaran umum: untuk dependency kriptografi/keamanan, SELALU pin versi eksplisit yang sudah stabil lama, jangan biarkan cargo pilih versi terbaru begitu saja.
 - **Migration runner bisa "berhasil" tanpa error padahal diam-diam skip statement.** Pola lama `sql.split(";").filter(s => !s.startsWith("--"))` membuang SELURUH potongan kalau potongan itu diawali baris komentar — walau ada `INSERT`/`CREATE` sungguhan di baris berikutnya dalam potongan yang sama. Akibatnya `roles` sempat kosong tanpa ada pesan error sama sekali. Pola yang benar (sudah diterapkan di `migrate.ts`): buang semua baris komentar dari keseluruhan SQL dulu (`stripComments`), baru pecah jadi statement. **Kalau menulis migration baru dan curiga seed/insert tidak jalan padahal tidak ada error, cek dulu apakah ada baris komentar `--` tepat sebelum statement tsb.**
 - **Nama kolom harus dicek langsung ke file migration, jangan diasumsikan konsisten antar tabel.** `permit_status` pakai kolom `code`, tapi `roles` pakai kolom `name` untuk hal yang secara konsep sama (identifier role/status). Sebelum menulis query baru ke tabel manapun, buka `src/database/migrations/000N_*.sql` dan cek definisi kolomnya persis — jangan menebak dari pola tabel lain.

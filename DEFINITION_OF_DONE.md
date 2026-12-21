@@ -290,7 +290,7 @@ Keputusan final pemilik dalam instruksi Pra-13.0.
 | Database | Adapter test sql.js. Dilarang mengandalkan transaksi lintas panggilan plugin SQL karena pool tidak menjamin satu koneksi (`63353d0`) | Reproduksi #12 |
 | Dependensi | TanStack Table, React Hook Form dan Zod dihapus (#14, #19) | Jaga konsistensi manifest |
 | Kuota | Q-UI, Q-TEST dan Q-DEBT wajib tiap fase (§2.9) | Bukti Fase 9–12 di ROADMAP |
-| Dokumentasi | `docs/` sengaja diabaikan Git (`.gitignore:28`) | Cek salinan lokal saat dibutuhkan |
+| Dokumentasi | Publikasikan dokumentasi yang disetujui melalui Git ([ADR-006 dan ADR-007](docs/DECISIONS.md)) | Periksa [indeks](docs/README.md) dan tautan relatif |
 
 Acuan lain yang telah tersedia adalah matriks `src/lib/permissions.ts`, log `archizin.log` (`8133532`) dan target perangkat #25. Verifikasi runtime tetap mengikuti §3.
 
@@ -302,7 +302,7 @@ Tujuh arahan pemilik Pra-13.0 berikut masing-masing berstatus **keputusan awal, 
 | Restore lintas komputer | Administrator memilih root arsip baru | Konfirmasi pemetaan path |
 | Full restore | Pindahkan dokumen yang hanya ada di tujuan ke arsip pengaman sebelum penimpaan | Konfirmasi lokasi dan pemulihan |
 | Installer | `.msi` offline termasuk WebView2 | Konfirmasi konfigurasi dan uji instalasi bersih |
-| Dokumen lokal | Pemilik menyediakan `docs/` bila diminta | Konfirmasi salinan yang relevan |
+| Dokumen lokal | Pemilik telah menyediakan dokumen awal untuk PR-C0 | Konfirmasi sebelum menerbitkan dokumen lokal tambahan |
 | Edit definisi field | Belum diputuskan (#18, P2) | Konfirmasi kebutuhan MVP |
 | Panduan Windows | Tinjau `origin/codex/windows-start-guide` sebelum dijadikan dasar README | Tinjauan `5f1eb5b` dilakukan pada Pra-13.0. Konfirmasi sebelum adopsi panduan lengkap |
 
