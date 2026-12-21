@@ -46,9 +46,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), dengan kategor
 - Menutup celah `os error 5 (Access is denied)` saat Restore di Windows melalui `closeDb()` (`src/database/db.ts` + `sql:allow-close`) sebelum menimpa `archizin.db` dan membersihkan file sidecar `-wal`/`-shm`
 
 ### Changed
-- [FAKTA] Pra-13.0 menyelaraskan panduan agent, README, ROADMAP dan Register Utang. Hasil baseline ada di ROADMAP bagian Pra-Fase 13.
-- [FAKTA] Adapter test menolak transaksi lintas panggilan plugin SQL karena pool tidak menjamin satu koneksi (`63353d0`).
-- [FAKTA] React Hook Form dan Zod dihapus dari dependensi yang tidak digunakan (`22b702e`).
+- Pra-13.0 menyelaraskan panduan agent, README, ROADMAP dan Register Utang. Hasil baseline ada di ROADMAP bagian Pra-Fase 13.
+- Adapter test menolak transaksi lintas panggilan plugin SQL karena pool tidak menjamin satu koneksi (`63353d0`).
+- React Hook Form dan Zod dihapus dari dependensi yang tidak digunakan (`22b702e`).
 - `AppLayout.tsx`: `navItems` ditambah `{ to: "/permit-records", label: "Data Perizinan" }` — sebelumnya routing Fase 4 sudah terpasang di `App.tsx` tapi tidak ada tombol/menu navigasi yang mengarah ke sana.
 - `App.tsx`: boot flow diperluas jadi `needs-admin` → `needs-storage` → `ready`, dan ditulis dengan `useQuery` (`useBootStatus`), bukan `useEffect`+`useState`; memanggil `grantStorageScope` tiap app dibuka
 - `permit-records`: `SELECT` sekarang menyertakan `permit_type_code`; `createPermitRecord` membuat folder fisik dan mengisi `lokasi_folder`; `updatePermitRecord` menerima parameter opsional `confirmedFolderRename`
@@ -65,8 +65,8 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), dengan kategor
 - `database/migrate.ts`: daftar migration bertambah versi 5 dan 6
 
 ### Fixed
-- [FAKTA] Penggantian nilai custom memakai UPSERT agar kegagalan penulisan pengganti tidak menghapus nilai lama (`57e8741`).
-- [FAKTA] `daysUntil` membaca komponen tanggal lokal untuk menghindari pergeseran hari akibat parsing UTC (`22b702e`).
+- Penggantian nilai custom memakai UPSERT agar kegagalan penulisan pengganti tidak menghapus nilai lama (`57e8741`).
+- `daysUntil` membaca komponen tanggal lokal untuk menghindari pergeseran hari akibat parsing UTC (`22b702e`).
 
 Beberapa isu ditemukan & diperbaiki selama setup Fase 1 — dicatat di sini supaya tidak terulang di fase berikutnya:
 - **Plugin SQL tidak terdaftar di `lib.rs`**: `npm run tauri add sql` sempat hanya menambah dependency di `Cargo.toml` tanpa ikut menyisipkan `.plugin(tauri_plugin_sql::Builder::default().build())` di `src-tauri/src/lib.rs`. Ditambahkan manual.

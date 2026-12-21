@@ -101,7 +101,7 @@ Fase yang tidak memenuhi kuota tidak boleh dicentang selesai, kecuali ada alasan
 
 ## Piramida test
 
-[FAKTA] Unit, integrasi dan komponen telah diuji pada Pra-13.0 (ROADMAP bagian Pra-Fase 13). Akseptansi Windows masih terbuka.
+Unit, integrasi dan komponen telah diuji pada Pra-13.0 (ROADMAP bagian Pra-Fase 13). Akseptansi Windows masih terbuka.
 
 | Level | Isi | Status | Wajib pada |
 |---|---|---|---|
@@ -110,7 +110,7 @@ Fase yang tidak memenuhi kuota tidak boleh dicentang selesai, kecuali ada alasan
 | Komponen | Halaman dan form React dengan Testing Library (`jsdom`) | **Ada** (4 file: `LoginPage`, `PermitRecordFormPage`, `PermitRecordsPage`, `ImportPage`) | Untuk form dan alur kritikal |
 | Akseptansi | Skrip manual ujung ke ujung berbasis kriteria Level 3 | Dijadwalkan pada Fase 13 | Sebelum rilis MVP |
 
-[FAKTA] Adapter test memakai `src/test/sqlClient.ts` dan `src/test/testDb.ts`. Lihat keputusan §6 dan batas pool pada `63353d0`.
+Adapter test memakai `src/test/sqlClient.ts` dan `src/test/testDb.ts`. Lihat keputusan §6 dan batas pool pada `63353d0`.
 
 ---
 
@@ -238,15 +238,15 @@ Register Pra-13.0. P0 memblokir rilis, P1 harus lunas sebelum tenggat dan P2 dij
 | ~~1~~ | ~~Pengecekan role belum terlihat di service~~ — **LUNAS Fase 6**, lihat `CLAUDE.md` §3 pola `actor: AuthUser` | Fase 2 | Fase 6 | Lunas |
 | ~~2~~ | ~~Audit log belum ada untuk auth/jenis izin/custom field/dokumen/rename folder~~ — **LUNAS Fase 6** | Fase 2 | Fase 6 | Lunas |
 | ~~3~~ | ~~Path dokumen belum divalidasi~~ — **LUNAS Fase 6** (`assertPathWithinRoot`, khusus `link_type: "local"`) | Fase 5 | Fase 6 | Lunas |
-| 4 | [FAKTA] System log tersedia (`8133532`). Verifikasi pencatatan native sesuai §3.4 masih terbuka. | Fase 5 | Sebelum Fase 11 | P0 |
-| 5 | [FAKTA] **PARSIAL, tenggat terlewati.** Backup dan restore tersedia (`1668309`, `470e4bf`). Gate terbuka sampai perlindungan data saat upgrade terbukti sesuai §3.4. | Fase 1 | Fase 11 | P0 |
-| 6 | Riwayat `97b98ee` — ~~Test integrasi ke SQLite sungguhan belum ada; belum diputuskan cara menyuntik adapter DB~~. **[FAKTA] Bukti otomatis tersedia**. Adapter sql.js dan test migrasi `src/test/testDb.test.ts` lulus dalam baseline Pra-13.0. Menunggu pemeriksaan pemilik. | Fase 1 | Keputusan di awal Fase 6, test sebelum Fase 9 | P1 |
+| 4 | System log tersedia (`8133532`). Verifikasi pencatatan native sesuai §3.4 masih terbuka. | Fase 5 | Sebelum Fase 11 | P0 |
+| 5 | **PARSIAL, tenggat terlewati.** Backup dan restore tersedia (`1668309`, `470e4bf`). Gate terbuka sampai perlindungan data saat upgrade terbukti sesuai §3.4. | Fase 1 | Fase 11 | P0 |
+| 6 | Riwayat `97b98ee` — ~~Test integrasi ke SQLite sungguhan belum ada; belum diputuskan cara menyuntik adapter DB~~. **Bukti otomatis tersedia**. Adapter sql.js dan test migrasi `src/test/testDb.test.ts` lulus dalam baseline Pra-13.0. Menunggu pemeriksaan pemilik. | Fase 1 | Keputusan di awal Fase 6, test sebelum Fase 9 | P1 |
 | ~~7~~ | ~~Tidak ada test komponen React~~ — **LUNAS Tahap 3.1** (4 file `*.test.tsx` untuk `LoginPage`, `PermitRecordFormPage`, `PermitRecordsPage`, `ImportPage`) | Fase 1 | Dimulai Fase 6 | Lunas |
 | ~~8~~ | ~~Test untuk folderSync.ts/documents/storage-settings belum ada~~ — **LUNAS Fase 6** (Checkpoint 6.4) | Fase 5 | Fase 6 | Lunas |
 | ~~9~~ | ~~custom_field_options tanpa service/UI~~ — **LUNAS Fase 6** (Checkpoint 6.5, plus revisi soft delete) | Fase 3 | Fase 6 | Lunas |
 | ~~10~~ | ~~Tombol Buat Folder manual; validasi status document_links~~ — **LUNAS Fase 6** (Checkpoint 6.6) | Fase 5 | Fase 6 | Lunas |
 | ~~11~~ | ~~resolveTargetPath return null tanpa log~~ — **LUNAS Fase 6** (bonus Checkpoint 6.6, console.warn ditambah) | Fase 5 | Bersama #4 | Lunas |
-| 12 | [FAKTA] **Terbuka, tenggat terlewati.** Buktikan konsistensi data izin dan impor pada jalur normal dan gagal (§2.2, §3.6). | Fase 4 | Sebelum Fase 9 | P0 |
+| 12 | **Terbuka, tenggat terlewati.** Buktikan konsistensi data izin dan impor pada jalur normal dan gagal (§2.2, §3.6). | Fase 4 | Sebelum Fase 9 | P0 |
 | ~~13~~ | ~~Session hanya in-memory; belum diputuskan apakah cukup~~ — **DIPUTUSKAN (2026-12-09)**: tetap in-memory demi keamanan perangkat kantor | Fase 2 | Sebelum rilis MVP (keputusan) | Lunas (Keputusan) |
 | ~~14~~ | ~~`react-hook-form` dan `zod` terpasang tetapi tidak dipakai~~ — **LUNAS Tahap 0.3**: dihapus dari dependensi, validasi tetap memakai fungsi murni TS | Fase 4 | Diputuskan: pakai atau hapus dari dependensi | Lunas |
 | 15 | `buildFolderPath` memakai pemisah `\` (Windows-only) | Fase 5 | Bila keputusan cross-platform muncul | P2 |
@@ -254,16 +254,16 @@ Register Pra-13.0. P0 memblokir rilis, P1 harus lunas sebelum tenggat dan P2 dij
 | ~~17~~ | ~~Status_rules H-90/60/30/14/7 belum dipakai~~ — **LUNAS Fase 6** (Checkpoint 6.7) | Fase 4 | Fase 6 | Lunas |
 | 18 | Belum ada fitur edit custom field definition sama sekali (termasuk mengubah `is_searchable`/label/tipe field yang sudah ada) | Fase 6 | Sebelum rilis MVP bila data produksi butuh koreksi field | P2 |
 | ~~19~~ | ~~`@tanstack/react-table` ter-install tapi tidak pernah dipakai~~ — **LUNAS Fase 7** (keputusan user: dihapus dari dependensi; dipasang lagi bila suatu saat benar-benar dibutuhkan) | Fase 1 | Fase 7 | Lunas |
-| 20 | [FAKTA] **Menunggu verifikasi hijau** pada awal Pra-13.0. Vitest lulus pada `f4fbd15`, termasuk `dashboard.repository.integration.test.ts`, `rekap.repository.integration.test.ts` dan `searchPermitRecords.integration.test.ts` (ROADMAP, Pra-Fase 13). Penutupan menunggu verifikasi pemilik. | Fase 7 | Sebelum Fase 9 | P1 |
+| 20 | **Menunggu verifikasi hijau** pada awal Pra-13.0. Vitest lulus pada `f4fbd15`, termasuk `dashboard.repository.integration.test.ts`, `rekap.repository.integration.test.ts` dan `searchPermitRecords.integration.test.ts` (ROADMAP, Pra-Fase 13). Penutupan menunggu verifikasi pemilik. | Fase 7 | Sebelum Fase 9 | P1 |
 | ~~21~~ | ~~`PermitRecordsPage` menyimpan filter di state, tidak membaca URL~~ — **LUNAS Fase 8** (8.1 dan 8.5: `listFilters.ts`, filter via URL, angka rekap menaut ke daftar terfilter) | Fase 7 | Fase 8 | Lunas |
 | ~~22~~ | ~~`daysUntil` (`lib/dateHelpers.ts`) mem-parse `YYYY-MM-DD` sebagai UTC~~ — **LUNAS Tahap 0.3**: parse komponen tanggal sebagai tanggal lokal & cegah `-0` | Fase 4 (ditemukan Fase 7) | Sebelum keputusan cross-platform atau zona di luar Indonesia | Lunas |
-| 23 | [FAKTA] `dashboard/activity.ts:3–27` sudah memuat verba import, export, backup dan restore. Label `backup_records` masih belum ada (`backup/service.ts:93–97`). | Fase 7 | Fase 9/11 | P2 |
+| 23 | `dashboard/activity.ts:3–27` sudah memuat verba import, export, backup dan restore. Label `backup_records` masih belum ada (`backup/service.ts:93–97`). | Fase 7 | Fase 9/11 | P2 |
 | ~~24~~ | ~~Baseline performa belum tercatat~~ — **LUNAS Fase 8** (8.6: diukur dengan 20.020 izin dan 12.857 dokumen; lihat §7). Menemukan dan memperbaiki query Kesehatan Arsip ±18,6 detik (indeks `document_links`, migration 0005/0006) | Fase 6 | Fase 8 | Lunas |
 | 25 | Target performa dan spesifikasi perangkat minimum ditetapkan: **Windows 10 64-bit, Intel i3/Celeron, RAM 4 GB**, Dashboard < 1–2 detik pada 20.000 izin (keputusan 2026-12-09); **pengukuran masih terbuka** di perangkat target | Fase 8 | Sebelum rilis MVP (§3.5) | P1 |
 
 ### Usulan tambahan Pra-13.0
 
-[INFERENSI] **Nomor usulan, cocokkan dengan register lokal pemilik.** Semua masih terbuka.
+**Nomor usulan, cocokkan dengan register lokal pemilik.** Semua masih terbuka.
 
 | # | Kriteria verifikasi | Sejak | Tenggat usulan | Prioritas |
 |---|---|---|---|---|
@@ -282,7 +282,7 @@ Aturan pemeliharaan register: diperbarui di setiap penutupan fase. Utang yang le
 
 ## 6. Keputusan dan verifikasi tersisa
 
-[FAKTA] Keputusan final pemilik dalam instruksi Pra-13.0.
+Keputusan final pemilik dalam instruksi Pra-13.0.
 
 | Topik | Keputusan | Verifikasi tersisa |
 |---|---|---|
@@ -292,9 +292,9 @@ Aturan pemeliharaan register: diperbarui di setiap penutupan fase. Utang yang le
 | Kuota | Q-UI, Q-TEST dan Q-DEBT wajib tiap fase (§2.9) | Bukti Fase 9–12 di ROADMAP |
 | Dokumentasi | `docs/` sengaja diabaikan Git (`.gitignore:28`) | Cek salinan lokal saat dibutuhkan |
 
-[FAKTA] Acuan lain yang telah tersedia adalah matriks `src/lib/permissions.ts`, log `archizin.log` (`8133532`) dan target perangkat #25. Verifikasi runtime tetap mengikuti §3.
+Acuan lain yang telah tersedia adalah matriks `src/lib/permissions.ts`, log `archizin.log` (`8133532`) dan target perangkat #25. Verifikasi runtime tetap mengikuti §3.
 
-[FAKTA] Tujuh arahan pemilik Pra-13.0 berikut masing-masing berstatus **keputusan awal, perlu konfirmasi pemilik sebelum implementasi checkpointnya**.
+Tujuh arahan pemilik Pra-13.0 berikut masing-masing berstatus **keputusan awal, perlu konfirmasi pemilik sebelum implementasi checkpointnya**.
 
 | Topik | Arahan awal | Verifikasi tersisa |
 |---|---|---|
@@ -323,5 +323,5 @@ Data uji: 20.020 izin (20.000 dari `seed_performa.sql` + data asli) dan ±12.857
 Catatan:
 - Query rekap (R1–R6, tahun 2025) dan daftar izin (L1–L6) diukur di SQLite sandbox dengan set indeks yang sama dengan database pengguna: 8–14 ms per query. Itu bukan pengukuran di aplikasi dan tidak termasuk waktu IPC Tauri.
 - Penyebab angka 18,6 detik: lihat `CHANGELOG.md` (Fixed, Fase 8) dan `CLAUDE.md` §13 Fase 8.
-- [FAKTA] Gunakan target #25 untuk pengukuran lanjutan. Baseline di atas berasal dari perangkat pengembangan.
+- Gunakan target #25 untuk pengukuran lanjutan. Baseline di atas berasal dari perangkat pengembangan.
 - Skrip data uji ada di luar repo (`seed_performa.sql`, `hapus_performa.sql`, `ukur_performa.sql`, `cek_index.sql`, `diagnosa_indeks.sql`).

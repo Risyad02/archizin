@@ -6,7 +6,7 @@ Instruksi ini WAJIB dibaca oleh AI coding agent (atau developer manapun) sebelum
 
 ArchIzin — aplikasi desktop offline untuk mengelola data perizinan, arsip/dokumen, rekapitulasi, pencarian, monitoring masa berlaku izin, dan pelaporan bagi perangkat daerah. Single device di awal, arsitektur disiapkan untuk berkembang ke LAN/multi-user/API di masa depan tanpa rewrite besar.
 
-[FAKTA] Fase 0–11 tercatat selesai untuk cakupan MVP. Akseptansi Fase 12 masih terbuka. Lihat [ROADMAP](ROADMAP.md) bagian Pra-Fase 13 untuk status Pra-13.0, usulan stabilisasi dan packaging Fase 13. Gate rilis mengikuti DoD §3.9.
+Fase 0–11 tercatat selesai untuk cakupan MVP. Akseptansi Fase 12 masih terbuka. Lihat [ROADMAP](ROADMAP.md) bagian Pra-Fase 13 untuk status Pra-13.0, usulan stabilisasi dan packaging Fase 13. Gate rilis mengikuti DoD §3.9.
 
 Dokumen acuan wajib dibaca sebelum kerja di area terkait:
 - `docs/ARCHITECTURE.md` (turunan dari `02_ARCHITECTURE_PROPOSAL.md`) — versi lokal, tidak di-commit ke git (lihat §13)
@@ -30,7 +30,7 @@ UI (React) → Application Service (TS) → Repository (TS, SQL parametrized) �
 - **Service tidak pernah tahu detail SQL.** Selalu lewat `repository`.
 - **Repository adalah satu-satunya lapisan yang boleh menulis query SQL.**
 - Setiap modul (`src/modules/<nama>/`) berisi minimal: `types.ts`, `repository.ts`, `service.ts`. UI-nya di `src/modules/<nama>/pages/` atau `components/`.
-- [FAKTA] `src-tauri/src/lib.rs:234–246` mendaftarkan 11 command custom. Autentikasi memakai `hash_password`, `verify_password`. Scope dinamis dan pembukaan path memakai `grant_storage_scope`, `grant_file_scope`, `open_in_default_app` (alasan di §13 Fase 5). Log memakai `append_system_log`, `get_system_log_dir`, `open_system_log_dir`. Backup memakai `create_backup_archive`, `inspect_backup_archive`, `restore_backup_archive`. Diskusikan command baru terlebih dahulu, validasi input di Rust dan restart penuh setelah perubahan native.
+- `src-tauri/src/lib.rs:234–246` mendaftarkan 11 command custom. Autentikasi memakai `hash_password`, `verify_password`. Scope dinamis dan pembukaan path memakai `grant_storage_scope`, `grant_file_scope`, `open_in_default_app` (alasan di §13 Fase 5). Log memakai `append_system_log`, `get_system_log_dir`, `open_system_log_dir`. Backup memakai `create_backup_archive`, `inspect_backup_archive`, `restore_backup_archive`. Diskusikan command baru terlebih dahulu, validasi input di Rust dan restart penuh setelah perubahan native.
 - **Setiap plugin Tauri butuh DUA instalasi terpisah**, keduanya wajib: dependency Rust di `src-tauri/Cargo.toml` (`cargo add tauri-plugin-x`) DAN package JS di `package.json` (`npm install @tauri-apps/plugin-x`), plus registrasi manual di `src-tauri/src/lib.rs` (`.plugin(tauri_plugin_x::init())`) — `npm run tauri add x` seharusnya mengurus ketiganya otomatis, tapi **verifikasi ketiganya setiap kali**, jangan asumsikan berhasil begitu saja (lihat §13).
 - **Sebelum menulis halaman/komponen baru yang memanggil service modul lain, selalu buka langsung `types.ts`/`service.ts` modul tsb dan cek nama fungsi & bentuk data persis** — jangan menebak dari dokumen walkthrough/planning lama, sekalipun dokumen itu ditulis untuk fase yang sama. Lihat §13 (Fase 4) untuk contoh nyata kegagalan pola ini.
 - **Penegakan role:** setiap fungsi service yang MENGUBAH data wajib memanggil `assertCan(actor.role, <Action>)` di baris pertama (lihat `src/lib/permissions.ts` untuk daftar `Action` dan matriksnya), dan menerima parameter `actor: AuthUser` — bukan `currentUserId` mentah, karena `actor.id` juga dipakai untuk audit log. UI menyaring tombol/menu lewat `can()` dari matriks yang sama, tapi penegakan sesungguhnya ada di service, bukan di UI.
@@ -42,7 +42,7 @@ UI (React) → Application Service (TS) → Repository (TS, SQL parametrized) �
 - Setiap statement DDL di migration **wajib idempotent** (`CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`) — lihat alasannya di §13 (race condition StrictMode).
 - Field inti yang stabil → kolom asli. Field yang beda per jenis izin → lewat `custom_field_definitions` + `custom_field_values` (EAV typed), sesuai `docs/DATABASE.md`. **Jangan menambah kolom nullable baru di `permit_records` untuk kebutuhan satu jenis izin tertentu** — itu tandanya harus jadi custom field.
 - Semua query WAJIB parametrized (`$1, $2, ...`), tidak ada string concatenation SQL.
-- Terapkan soft delete `permit_records.deleted_at`. Akun memakai `users.is_active` untuk membatasi login (`0001_init.sql:22–32,90–112`, `auth/repository.ts:13–15`).
+- Untuk data penting, gunakan soft delete, bukan hard delete, kecuali pemilik secara eksplisit meminta sebaliknya. Tandai izin melalui `permit_records.deleted_at`, nonaktifkan opsi melalui `custom_field_options.is_active` dan batasi login melalui `users.is_active` (migrasi 0001 dan 0003, `auth/repository.ts:13–15`).
 - Setiap perubahan skema: update migration → update `docs/DATABASE.md` & `docs/ERD.md` → catat di `CHANGELOG.md`.
 - **Jangan asumsikan pola penamaan kolom konsisten antar tabel bahkan untuk konsep yang sama.** `roles` pakai `name`, `permit_status` pakai `code`. `permit_status` juga **tidak punya kolom `is_active`** — semua baris selalu jadi opsi valid. Selalu cek migration file-nya langsung.
 
@@ -56,7 +56,7 @@ UI (React) → Application Service (TS) → Repository (TS, SQL parametrized) �
 ## 6. Aturan Testing
 
 - Setiap service baru minimal punya unit test untuk logika validasi/bisnisnya (Vitest).
-- [FAKTA] Test integrasi memakai SQLite in-memory melalui sql.js (`src/test/testDb.ts`). Test komponen memakai Testing Library dan jsdom. Baseline Pra-13.0 pada `f4fbd15` menghasilkan 53 file dan 429 test lulus melalui `npx vitest run`. Lihat ROADMAP bagian Pra-Fase 13 untuk hasil lengkap. Uji alur kritikal juga pada runtime native sesuai DoD §3.6.
+- Test integrasi memakai SQLite in-memory melalui sql.js (`src/test/testDb.ts`). Test komponen memakai Testing Library dan jsdom. Baseline Pra-13.0 pada `f4fbd15` menghasilkan 53 file dan 429 test lulus melalui `npx vitest run`. Lihat ROADMAP bagian Pra-Fase 13 untuk hasil lengkap. Uji alur kritikal juga pada runtime native sesuai DoD §3.6.
 - Jangan menghapus test yang gagal hanya supaya build hijau — perbaiki kodenya atau diskusikan dulu.
 - Script `test` memakai `vitest run --passWithNoTests` — jangan dihapus flag-nya selama masih ada modul tanpa test, supaya CI tidak gagal palsu. **Perhatikan penulisannya persis: `--passWithNoTests` (ada huruf "s" di akhir) — pernah salah ketik jadi `--passWithNoTest` dan menghasilkan `CACError: Unknown option`.**
 
@@ -154,7 +154,7 @@ Isu-isu berikut sudah pernah terjadi & diperbaiki. Baca sebelum menganggap sesua
 - **`react-hooks/set-state-in-effect` bisa kena lagi di luar kasus data-fetching murni** — kali ini saat mengisi form dari hasil query yang butuh transformasi data dulu (`useEffect(() => setForm(transform(detail)), [detail])`). TanStack Query saja tidak cukup menghindarinya kalau tetap ada `useEffect`+`setState` di belakangnya. **Pola fix: split komponen jadi luar (tunggu query) dan dalam (terima `initialForm` sebagai prop, `useState(initialForm)` langsung), pasang `key={id ?? "new"}` pada komponen dalam supaya remount total tiap `id` berganti** — dengan begitu inisialisasi state tidak butuh efek sama sekali. Pola ini dipakai di `PermitRecordFormPage`/`PermitRecordFormInner`, jadikan referensi untuk kasus serupa di fase berikutnya.
 - **Menambah routing baru di `App.tsx` tidak otomatis membuatnya bisa diakses dari UI** — kalau `AppLayout.tsx` `navItems` tidak diupdate, tidak ada tombol/menu yang mengarah ke halaman baru meski route-nya valid dan bisa diakses lewat URL langsung. **Checklist tambahan saat menambah halaman baru: selain routing di `App.tsx`, cek juga apakah perlu entry baru di `navItems`.**
 - **`tsc --noEmit` dari terminal adalah sumber kebenaran, bukan panel "Problems" di editor.** Panel editor bisa menampilkan error basi (file baru belum dikenali TS server) padahal sebenarnya sudah tidak ada error — sempat menimbulkan kebingungan soal apakah modul `permit-status` benar-benar hilang atau cuma belum ke-refresh. Kalau ragu, restart TS server ATAU langsung percaya hasil `npx tsc --noEmit` dari terminal.
-- [FAKTA] Gap dropdown Fase 4 diselesaikan pada 6.5. Lihat §13 Fase 6 dan `custom-fields/service.ts:72–129`.
+- Gap dropdown Fase 4 diselesaikan pada 6.5. Lihat §13 Fase 6 dan `custom-fields/service.ts:72–129`.
 **Update Fase 5:** font sekarang di-bundle lokal via `@fontsource` (import di `main.tsx`), bukan `<link>` Google Fonts — aplikasi ini offline-first, jadi jangan kembali ke font dari internet.
 
 ### Fase 5
@@ -164,7 +164,7 @@ Isu-isu berikut sudah pernah terjadi & diperbaiki. Baca sebelum menganggap sesua
 - **Setelah `@tauri-apps/plugin-dialog` dipakai, `confirm()`/`alert()` bawaan browser gagal** (`dialog.confirm not allowed. Command not found`). Pakai `import { confirm } from "@tauri-apps/plugin-dialog"` — async (`await confirm(pesan, { title, kind })`), bukan `confirm()` global. Berlaku untuk seluruh aplikasi; tombol Hapus lama ikut rusak begitu plugin dipakai. Cek semua pemanggilan `confirm`/`alert` kalau menambah halaman baru.
 - **Perubahan `lib.rs`, `Cargo.toml`, dan `capabilities/*.json` butuh stop total lalu jalankan ulang `npx tauri dev`** (Rust compile ulang). HMR hanya untuk kode frontend. Kalau perubahan Rust terasa "tidak berefek", cek dulu apakah proses lama masih jalan.
 - **Pembuatan folder fisik sengaja NON-BLOCKING** (`ensurePermitFolder` menangkap error dan mengembalikan `null`): kegagalan filesystem tidak boleh membuat data izin yang sudah diketik user hilang. Konsekuensinya `lokasi_folder` bisa `NULL` tanpa error yang terlihat di UI — gejala "folder tidak terbuat tapi tidak ada error" berarti cek console dan kolom `lokasi_folder`. Ini pengecualian sadar dari larangan menelan error di §8. Lihat DoD #11 dan `folderSync.ts:52–79` untuk pencatatan kegagalan.
-- [FAKTA] Data lama dengan `lokasi_folder` NULL dapat memakai tombol Buat Folder Sekarang sejak 6.6 (ROADMAP Fase 6).
+- Data lama dengan `lokasi_folder` NULL dapat memakai tombol Buat Folder Sekarang sejak 6.6 (ROADMAP Fase 6).
 - **Hapus data izin adalah soft delete** — baris tetap ada di tabel dengan `deleted_at` terisi; query manual di DB Browser tanpa `WHERE deleted_at IS NULL` tetap menampilkannya. Bukan bug.
 - **Hapus tautan dokumen TIDAK menghapus file fisik** (keputusan sadar, supaya tidak ada risiko kehilangan dokumen asli). Kalau nanti ada fitur hapus file fisik, buat sebagai aksi terpisah dengan konfirmasi ekstra.
 - **`react-hooks/set-state-in-effect` kena lagi (ketiga kali)** di boot flow `App.tsx`. Aturan praktis: jangan tulis `useEffect` yang memanggil `setState` untuk memuat data; pakai `useQuery` (data eksternal) atau key-remount (inisialisasi state dari data).
@@ -195,7 +195,7 @@ Isu-isu berikut sudah pernah terjadi & diperbaiki. Baca sebelum menganggap sesua
 - **Izin akses dashboard.** `getDashboardSummary` tidak memakai `assertCan` (hanya membaca, semua role seperti `record:read`). Panel yang sensitif dipisah ke fungsi service sendiri yang menegakkan izinnya (`getRecentActivity` → `assertCan(actor.role, "audit:view")` di baris pertama, sebelum query); UI hanya menyembunyikan panelnya lewat `can()`. Pola yang sama dipakai untuk panel sensitif berikutnya.
 - **Test dengan `vi.resetAllMocks()` di `afterEach` juga menghapus nilai default mock.** Nilai default yang dibutuhkan semua test (mis. `listExpiringRecords` → `[]`) harus di-set ulang di `beforeEach`, bukan sekali di atas berkas. Tanggal "hari ini" dipalsukan dengan `vi.useFakeTimers({ toFake: ["Date"] })` + `vi.setSystemTime(new Date(y, m, d, 12))` (komponen lokal, bukan string ISO) supaya hasil tidak bergantung zona waktu.
 - **Windows tidak membedakan huruf besar-kecil pada nama berkas, tetapi `tsc` mendeteksinya (TS1261: "differs only in casing").** Gejala: `vitest` hijau, `tsc` gagal, dan nama di keluaran test berbeda huruf dari yang ditulis (`Expirywindow.test.ts`). Penyebab: nama berkas di disk (hasil simpan manual) berbeda huruf dari baris `import`. Perbaikan: samakan keduanya; cek dengan `grep -rn "<namaLamaHurufSalah>" src` dan `git ls-files`. Git di Windows (`core.ignorecase`) sering tidak mendeteksi perubahan yang hanya soal huruf — ganti nama lewat nama sementara (`git mv a tmp && git mv tmp A`) atau `git rm --cached` lalu `git add`. Berkas di Linux/CI akan gagal dimuat bila hurufnya tidak cocok.
-- [FAKTA] `daysUntil` menggunakan komponen tanggal lokal sejak `22b702e`. Pertahankan test tanggal lokal di `src/lib/dateHelpers.test.ts`.
+- `daysUntil` menggunakan komponen tanggal lokal sejak `22b702e`. Pertahankan test tanggal lokal di `src/lib/dateHelpers.test.ts`.
 - **Label teks yang panjang di panel sebaran terpotong ("Tanda Daftar Usaha Pariwisa…")** karena kolom label sempit dan memakai `truncate`. Diganti `line-clamp-2` dan kolom lebih lebar; nama lengkap tetap ada di atribut `title`.
 - **Data uji dashboard (`seed_uji_dashboard.sql` / `hapus_uji_dashboard.sql`, di luar repo)** memakai penanda `sumber_data = 'seed_uji'` dan kode jenis izin `UJI_*`, tanggalnya relatif terhadap hari ini sehingga bisa dijalankan ulang kapan saja. `document_links` harus dihapus lebih dulu daripada `permit_records` (foreign key aktif). Jangan jalankan di database berisi data produksi tanpa backup.
 
@@ -211,13 +211,13 @@ Isu-isu berikut sudah pernah terjadi & diperbaiki. Baca sebelum menganggap sesua
 
 ### Fase 9 — Import dan penyimpanan
 
-- [FAKTA] Pool plugin SQL tidak menjamin koneksi yang sama antarpanggilan. Jangan memakai transaksi lintas panggilan. Adapter pengujian menolak pola itu (`63353d0`).
-- [FAKTA] UPSERT nilai custom melindungi nilai lama saat penulisan pengganti gagal (`57e8741`). Uji terpisah diperlukan untuk data inti dan nilai custom sebagai satu operasi (DoD #12).
+- Pool plugin SQL tidak menjamin koneksi yang sama antarpanggilan. Jangan memakai transaksi lintas panggilan. Adapter pengujian menolak pola itu (`63353d0`).
+- UPSERT nilai custom melindungi nilai lama saat penulisan pengganti gagal (`57e8741`). Uji terpisah diperlukan untuk data inti dan nilai custom sebagai satu operasi (DoD #12).
 
 ### Fase 11 — Restore
 
-- [FAKTA] Tutup pool sebelum mengganti database Windows untuk menghindari kegagalan akses (`470e4bf`). Periksa juga pemulihan setelah gagal dan audit persisten sesuai DoD §3.4.
+- Tutup pool sebelum mengganti database Windows untuk menghindari kegagalan akses (`470e4bf`). Periksa juga pemulihan setelah gagal dan audit persisten sesuai DoD §3.4.
 
 ### Tahap 3 — Komponen
 
-- [FAKTA] `7cd250f` menambah test login, form izin, daftar izin dan import. `dede289` memecah halaman izin dan menyeragamkan casing. Cocokkan huruf pada import dengan `git ls-files` sesuai pelajaran Fase 7.
+- `7cd250f` menambah test login, form izin, daftar izin dan import. `dede289` memecah halaman izin dan menyeragamkan casing. Cocokkan huruf pada import dengan `git ls-files` sesuai pelajaran Fase 7.
