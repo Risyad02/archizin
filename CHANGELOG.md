@@ -8,7 +8,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), dengan kategor
 ### Added
 - Dokumen Fase 0 (Discovery & Architecture): technology evaluation, architecture proposal, database proposal, UI/UX proposal, implementation plan
 - `ROADMAP.md`, `CLAUDE.md`, tutorial `06_GETTING_STARTED_TAURI.md` dan `07_FOUNDATION_WALKTHROUGH.md`
-- Fase 1 (Foundation) selesai: scaffold project Tauri v2 + React + TS, struktur folder modul, migration runner TypeScript + migration baseline `0001_init.sql` (19 tabel + index + seed roles/permit_status), setup ESLint (flat config)/typecheck/Vitest
+- Fase 1 (Foundation) selesai: scaffold project Tauri v2 + React + TS, struktur folder modul, migration runner TypeScript + migration baseline `0001_init.sql` (21 tabel + index + seed roles/permit_status), setup ESLint (flat config)/typecheck/Vitest
 - `.gitignore`: `docs/` sengaja dikeluarkan dari repo (dipakai lokal saja, tidak di-push)
 - Fase 2 (Authentication) selesai: command Rust `hash_password`/`verify_password` (argon2), modul `src/modules/auth/` (types/repository/service + test), state global `authStore` (Zustand), alur "Setup Admin Pertama" (kalau tabel users kosong) → Login, `react-router-dom` terpasang
 - Fase 3 (Permit Types & Custom Fields) selesai: modul `permit-types` & `custom-fields` (types/repository/service + test), routing (`HashRouter`, `ProtectedRoute`/`AdminRoute`, `AppLayout` sidebar), halaman `PermitTypesPage`/`PermitTypeDetailPage`, data-fetching dipindah ke TanStack Query (`useQuery`), design system `src/index.css` (palet kertas/tinta/teal, IBM Plex Sans & Mono, component classes `btn-primary`/`field-input`/`panel`/`data-code`/`nav-item`)
@@ -46,6 +46,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), dengan kategor
 - Menutup celah `os error 5 (Access is denied)` saat Restore di Windows melalui `closeDb()` (`src/database/db.ts` + `sql:allow-close`) sebelum menimpa `archizin.db` dan membersihkan file sidecar `-wal`/`-shm`
 
 ### Changed
+- [FAKTA] Pra-13.0 menyelaraskan panduan agent, README, ROADMAP dan Register Utang. Hasil baseline ada di ROADMAP bagian Pra-Fase 13.
+- [FAKTA] Adapter test menolak transaksi lintas panggilan plugin SQL karena pool tidak menjamin satu koneksi (`63353d0`).
+- [FAKTA] React Hook Form dan Zod dihapus dari dependensi yang tidak digunakan (`22b702e`).
 - `AppLayout.tsx`: `navItems` ditambah `{ to: "/permit-records", label: "Data Perizinan" }` — sebelumnya routing Fase 4 sudah terpasang di `App.tsx` tapi tidak ada tombol/menu navigasi yang mengarah ke sana.
 - `App.tsx`: boot flow diperluas jadi `needs-admin` → `needs-storage` → `ready`, dan ditulis dengan `useQuery` (`useBootStatus`), bukan `useEffect`+`useState`; memanggil `grantStorageScope` tiap app dibuka
 - `permit-records`: `SELECT` sekarang menyertakan `permit_type_code`; `createPermitRecord` membuat folder fisik dan mengisi `lokasi_folder`; `updatePermitRecord` menerima parameter opsional `confirmedFolderRename`
@@ -62,6 +65,9 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/), dengan kategor
 - `database/migrate.ts`: daftar migration bertambah versi 5 dan 6
 
 ### Fixed
+- [FAKTA] Penggantian nilai custom memakai UPSERT agar kegagalan penulisan pengganti tidak menghapus nilai lama (`57e8741`).
+- [FAKTA] `daysUntil` membaca komponen tanggal lokal untuk menghindari pergeseran hari akibat parsing UTC (`22b702e`).
+
 Beberapa isu ditemukan & diperbaiki selama setup Fase 1 — dicatat di sini supaya tidak terulang di fase berikutnya:
 - **Plugin SQL tidak terdaftar di `lib.rs`**: `npm run tauri add sql` sempat hanya menambah dependency di `Cargo.toml` tanpa ikut menyisipkan `.plugin(tauri_plugin_sql::Builder::default().build())` di `src-tauri/src/lib.rs`. Ditambahkan manual.
 - **Paket JS `@tauri-apps/plugin-sql` belum ter-install**: sisi Rust (`Cargo.toml`) dan sisi JS (`package.json`) adalah dua instalasi terpisah untuk plugin yang sama — keduanya wajib ada. Diinstall manual via `npm install @tauri-apps/plugin-sql`.
@@ -110,6 +116,3 @@ Beberapa isu ditemukan & diperbaiki selama setup Fase 1 — dicatat di sini supa
 ### Removed
 - File nyasar `src-tauri/2` (lihat Fixed)
 - `@tanstack/react-table` dari dependensi (Fase 7, keputusan user): tidak pernah dipakai karena paginasi dan sort dilakukan di SQL
-
-### Security
-- Lihat entri Security di atas (CSP, `validate_local_path`, dan `closeDb()` saat Restore).

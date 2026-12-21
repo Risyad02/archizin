@@ -2,7 +2,7 @@
 
 Sumber: `05_IMPLEMENTATION_PLAN.md`. Dokumen ini yang dijaga up-to-date (centang checklist) seiring progres; `05_IMPLEMENTATION_PLAN.md` tetap sebagai arsip proposal awal.
 
-Status keseluruhan: **Fase 9 (Import/Export), Fase 11 (Backup/Restore), System Log, & Penguatan Tahap 3 selesai — Fase 13 (Packaging & Uji Lapangan) berikutnya.**
+[FAKTA] Fase 0–11 tercatat selesai untuk cakupan MVP. Akseptansi Fase 12 tetap terbuka. Pra-13.0 diterima pemilik. Lihat DoD §5–6 untuk risiko dan keputusan sebelum Fase 13.
 Kriteria "selesai" untuk setiap checkpoint, fase, dan rilis MVP ada di `DEFINITION_OF_DONE.md`. Sebuah item hanya boleh dicentang bila kriteria di sana terpenuhi.
 
 ## PHASE 0 — Discovery & Architecture ✅ Selesai
@@ -19,7 +19,7 @@ Kriteria "selesai" untuk setiap checkpoint, fase, dan rilis MVP ada di `DEFINITI
 - [x] Pasang plugin: sql, dialog, fs, opener (Rust + JS package dua-duanya, lihat catatan di CHANGELOG)
 - [x] Struktur folder modul (`src/modules/`, `src/database/`, dst.)
 - [x] Migration runner custom (TypeScript, berbasis `PRAGMA user_version`)
-- [x] Migration awal (`0001_init.sql`): skema baseline 19 tabel (roles, users, permit_types, custom_field_*, permit_records, document_links, permit_status, status_rules, folder_templates, audit_logs, imports, import_errors, exports, app_settings, storage_settings, backup_records, sessions), idempotent (`IF NOT EXISTS`)
+- [x] Migration awal (`0001_init.sql`): skema baseline 21 tabel (roles, users, permit_types, custom_field_*, permit_records, document_links, permit_status, status_rules, folder_templates, audit_logs, imports, import_errors, exports, app_settings, storage_settings, backup_records, sessions), idempotent (`IF NOT EXISTS`)
 - [x] Seed data awal: roles (ADMIN/OPERATOR/VIEWER), permit_status
 - [x] Setup lint (ESLint flat config) + typecheck (tsc) + test runner (Vitest, `--passWithNoTests`)
 - [x] Verifikasi: app jalan, database file ter-generate, migration ter-apply, tanpa error
@@ -29,7 +29,7 @@ Kriteria "selesai" untuk setiap checkpoint, fase, dan rilis MVP ada di `DEFINITI
 
 ## PHASE 2 — Authentication P0 ✅ Selesai
 - [x] Tabel & seed user admin pertama (argon2 hash, dibuat lewat alur "Setup Admin Pertama" di UI — bukan seed hardcode)
-- [x] Login/logout, session (in-memory Zustand, belum persistent lintas restart — ditandai untuk enhancement nanti)
+- [x] Login/logout dengan session in-memory di Zustand (DoD #13).
 - [x] Role & permission check berbasis role langsung (ADMIN/OPERATOR/VIEWER) — tabel `permissions` granular ditunda, lihat ADR terkait
 
 ## PHASE 3 — Permit Types & Custom Fields P0 ✅ Selesai
@@ -38,7 +38,7 @@ Kriteria "selesai" untuk setiap checkpoint, fase, dan rilis MVP ada di `DEFINITI
 - [x] Routing & layout sidebar dibangun (HashRouter, ProtectedRoute/AdminRoute, AppLayout) — fondasi untuk semua halaman berikutnya
 - [x] Data-fetching pakai TanStack Query (`useQuery`/`invalidateQueries`), bukan `useEffect`+`useState` manual
 - [x] Design system (`src/index.css`, palet kertas/tinta/teal + IBM Plex) ditetapkan
-- ⚠️ Gap yang baru terkonfirmasi di Fase 4: `listOptions`/`addOption` untuk `custom_field_options` cuma ada di `repository.ts`, tidak pernah di-wrap ke `service.ts` maupun dipakai di UI manapun — dropdown select/multiselect belum bisa dikelola. Lihat catatan di Fase 4.
+- [FAKTA] Pengelolaan opsi dropdown dilengkapi pada 6.5 (DoD #9).
 
 ## PHASE 4 — Permit Records P0 ✅ Selesai
 - [x] CRUD data izin (field inti + dinamis via `custom_field_values`)
@@ -46,8 +46,8 @@ Kriteria "selesai" untuk setiap checkpoint, fase, dan rilis MVP ada di `DEFINITI
 - [x] 3 halaman: `PermitRecordsPage` (list+filter+hapus), `PermitRecordFormPage` (create+edit), `PermitRecordDetailPage`
 - [x] Audit log terpasang untuk create/update/delete permit record (helper generik `src/lib/audit.ts`)
 - [x] Lint/typecheck/unit test bersih (18 test, 4 file) + uji manual end-to-end lolos
-- [ ] Status otomatis via status_rules (H-90/60/30/14/7) — **DITUNDA ke Fase 6/7**, bukan bagian dari penutupan Fase 4. Fungsi murni `daysUntil()` sudah ada di `src/lib/dateHelpers.ts`, tinggal dipanggil dari UI list/dashboard nanti.
-- ⚠️ Utang baru dari Fase 4 (lihat `CLAUDE.md` §13 untuk detail): dropdown `select`/`multiselect` di `DynamicFieldInput` masih fallback ke text input karena gap `custom_field_options` di atas; tidak ada transaksi DB eksplisit untuk create/update record (risiko diterima); `AppLayout` `NavLink` sempat ketinggalan link ke halaman ini (sudah diperbaiki; styling-nya juga sudah diseragamkan ke design system di akhir Fase 5).
+- [x] Indikator otomatis berdasarkan `status_rules` H-90/60/30/14/7 selesai pada 6.7 (`permit-status/expiry.ts`). Cakupan ini adalah tampilan indikator.
+- [FAKTA] Opsi field dinamis dilengkapi pada 6.5. Verifikasi konsistensi penyimpanan masih terbuka (DoD #12).
 
 ## PHASE 5 — Filesystem P0 ✅ Selesai
 - [x] Wizard "Setup Lokasi Penyimpanan" (sekali saat first-run, bukan bebas diganti lewat Pengaturan) + modul `storage-settings`; migration `0002` seed folder template default `{kode_jenis_izin}/{tahun}/{nomor_izin}_{nama_pemohon}`; boot flow `needs-admin` → `needs-storage` → `ready` (via `useQuery`)
@@ -57,10 +57,10 @@ Kriteria "selesai" untuk setiap checkpoint, fase, dan rilis MVP ada di `DEFINITI
 - [x] 3 command Rust custom (`grant_storage_scope`, `grant_file_scope`, `open_in_default_app`) karena scope plugin `fs`/`opener` bersifat statis — lihat `CLAUDE.md` §3 dan §13
 - [x] Penyeragaman UI + responsif untuk semua halaman (design system diperluas: `btn-secondary`, `btn-danger`, `btn-sm`, `field-label`, `section-title`, `item-row`; sidebar jadi bar atas di layar sempit; tabel jadi kartu di layar sempit); font IBM Plex di-bundle lokal via `@fontsource` (aplikasi offline)
 - [x] Lint/typecheck/unit test bersih (35 test, 5 file) + uji manual end-to-end lolos
-- [ ] Validasi status `document_links` (cek file masih ada di disk, update `status`/`last_checked_at`) — **DIGESER ke Fase 6**, tidak wajib untuk penutupan Fase 5
-- [ ] Tombol "Buat Folder" manual untuk data izin yang `lokasi_folder`-nya NULL (data lama sebelum Fase 5, atau pembuatan folder yang sempat gagal) — saat ini hanya ada pesan info di halaman detail
+- [x] 6.6 Validasi status tautan dokumen (`permit-records/documents/service.ts:74–103`).
+- [x] 6.6 Pembuatan folder manual untuk data tanpa lokasi (`permit-records/service.ts:239–254`).
 - [ ] Fitur "Pindah Lokasi Penyimpanan" (pindah folder fisik + update semua path di DB) — **di luar scope Fase 5** sesuai keputusan desain
-- ⚠️ Utang dari Fase 5 (detail di `CLAUDE.md` §13): path dokumen belum divalidasi (tolak `..`/karakter ilegal) sebelum dibuka lewat `open_in_default_app` padahal `CLAUDE.md` §5 mewajibkannya; tambah/hapus dokumen dan rename folder belum tercatat di audit log; `resolveTargetPath` di `folderSync.ts` return `null` tanpa log kalau storage/template belum siap; `buildFolderPath` memakai pemisah `\` (asumsi Windows-only); belum ada test untuk `folderSync.ts` dan modul `documents`
+- [FAKTA] Riwayat utang filesystem dan audit ada di DoD §5 #2–5, #8–11 dan #15.
 
 ## PHASE 6 — Search/Filter/Sort P0 ✅ Selesai
 - [x] Pelunasan utang P0: `src/lib/permissions.ts` (matriks role, `assertCan`, `PermissionRoute`) dipasang di semua service mutasi (`permit-types`, `custom-fields`, `permit-records`, `documents`) lewat parameter `actor: AuthUser` (ganti `currentUserId` mentah); audit log (`logAudit`) retrofit ke `auth` (login/logout/setup admin), jenis izin, custom field, dokumen, dan rename folder, plus halaman baru **Log Aktivitas** (`audit-log/`, dijaga `audit:view`); `assertPathWithinRoot` (murni, ketat terhadap `storage_root` khusus `link_type: "local"`) dipasang di `openDocumentFile`/`openRecordFolder` baru — sekaligus memindahkan pemanggilan `open_in_default_app` dari UI ke service (perbaikan layering)
@@ -71,7 +71,7 @@ Kriteria "selesai" untuk setiap checkpoint, fase, dan rilis MVP ada di `DEFINITI
 - [x] Perluasan pencarian ke custom field `is_searchable` (checkbox "Bisa dicari" saat menambah field baru — **belum ada fitur edit field untuk field lama**, keputusan scope sadar); sekalian diperbaiki 2 bug tampilan field dinamis yang ditemukan di sela-sela: label field opsional menampilkan "0" (`is_required` bertipe `number` bukan `boolean`), dan nilai `select`/`multiselect` tampil JSON/value mentah di halaman detail bukan label
 - [x] Evaluasi virtualisasi tabel (6.11): **disimpulkan tidak diperlukan** — paginasi sudah membatasi render maksimal `pageSize` baris via SQL `LIMIT`/`OFFSET`, bukan filter sisi client. `@tanstack/react-table` tetap ter-install tapi belum dipakai, keputusan hapus/pertahankan menunggu user
 - [x] Lint/typecheck/unit test bersih (138 test, 13 file, naik dari 35 di akhir Fase 5) + uji manual end-to-end lolos tiap checkpoint
-- ⚠️ Utang baru dari Fase 6 (detail di `CLAUDE.md` §13 dan `DEFINITION_OF_DONE.md` §5): belum ada fitur edit custom field definition (termasuk mengubah `is_searchable` field lama); `@tanstack/react-table` nganggur
+- [FAKTA] Lihat DoD §5 #18–19 untuk edit definisi dan penghapusan TanStack Table.
 
 ## PHASE 7 — Dashboard P1 ✅ Selesai
 - [x] 7.1 Fungsi murni statistik (`dashboard/stats.ts`: `bucketExpiry`, `buildMonthlySeries`) + test
@@ -84,7 +84,7 @@ Kriteria "selesai" untuk setiap checkpoint, fase, dan rilis MVP ada di `DEFINITI
 - [x] 7.7a Q-TEST: `lib/dateHelpers.ts` (modul lama tanpa test) kini bertest (`dateHelpers.test.ts`)
 - [x] 7.7 Penutupan: ROADMAP/CHANGELOG/CLAUDE.md/DEFINITION_OF_DONE.md diperbarui, `@tanstack/react-table` dihapus dari dependensi (keputusan user), data uji dashboard dibersihkan
 - [x] 7.8 `PermitRecordsPage` membaca filter awal dari URL supaya kartu/daftar dashboard bisa mengarah ke daftar terfilter — digeser ke Fase 8 (rekap butuh mekanisme yang sama) dan **selesai di Fase 8 (8.1 dan 8.5)**; utang #21 lunas
-- ⚠️ Utang baru dari Fase 7 (detail di `DEFINITION_OF_DONE.md` §5): #20 query SQL dashboard belum punya integration test; #21 filter via URL; #22 `daysUntil` bergantung zona waktu (aman di UTC+7..+9, dicatat karena ditemukan saat menulis test); #23 label aktivitas ditulis manual; #24 baseline performa belum diukur
+- [FAKTA] Riwayat utang dashboard dan performa ada di DoD §5 #20–24.
 
 ## PHASE 8 — Recapitulation P1 ✅ Selesai
 - [x] 8.1 Daftar izin membaca filter dari URL (`listFilters.ts`: `parseListFilters`, `buildListUrl`, `countActiveFilters`; pola key-remount di `PermitRecordsPage`); parameter tidak sah diabaikan — utang #21 lunas
@@ -95,7 +95,7 @@ Kriteria "selesai" untuk setiap checkpoint, fase, dan rilis MVP ada di `DEFINITI
 - [x] 8.6 Baseline performa dengan 20.020 izin dan 12.857 dokumen (utang #24 lunas): ditemukan query Kesehatan Arsip ±18,6 detik karena `document_links.permit_record_id` tanpa indeks; migration `0005` dan `0006` (lihat CHANGELOG), hasil ±110 ms. Tabel baseline ada di `DEFINITION_OF_DONE.md` §7
 - [x] 8.6b Q-TEST: modul lama `audit-log` (service roles dan repository) dan runner migration (`database/migrate.ts`) kini bertest
 - [x] 8.7 Penutupan: ROADMAP/CHANGELOG/CLAUDE.md/DEFINITION_OF_DONE.md diperbarui
-- ⚠️ Utang baru dari Fase 8 (detail di `DEFINITION_OF_DONE.md` §5): #25 target performa dan perangkat minimum belum ditetapkan (baseline hanya di laptop pengembangan); #20 diperluas ke query rekap
+- [FAKTA] Lihat DoD #20 untuk integrasi rekap dan #25 untuk pengukuran pada perangkat minimum.
 
 ### Kandidat setelah Fase 8 (belum dijadwalkan, belum disetujui sebagai fase)
 Permintaan user (2026-10-12): menu Rekap juga menampung file rekap manual (Excel/PDF/lainnya). Ide yang dicatat:
@@ -120,11 +120,34 @@ Perlu keputusan: letak penyimpanan (folder arsip yang sama atau terpisah), skema
 
 ## PHASE 12 — Testing P0 (berjalan sepanjang fase) 🔄 Siap Uji Akseptansi
 - [ ] Acceptance test MVP lengkap (Fase 13 di Windows bersih offline)
-- [x] Unit, SQLite integration test (`sql.js`), Rust unit tests (`cargo test`), dan Component Tests React (`@testing-library/react` + `jsdom`) — total 53 file / 429 test JS/TS + 6 test Rust.
+- [x] Test unit, integrasi SQLite (`sql.js`) dan komponen React tersedia serta lulus pada baseline Pra-13.0.
+- [ ] Verifikasi ulang `cargo test` di lingkungan dengan toolchain Rust.
+
+## Pra-Fase 13 — Baseline dan stabilisasi
+
+[FAKTA] **Pra-13.0 diterima pemilik.** Baseline kode `f4fbd15` pada Node v22.22.1 dan npm 9.2.0. `npm ci --no-audit --fetch-retries=0` memasang 400 paket setelah kegagalan DNS awal. Git tetap bersih setelah instalasi. `npx tsc --noEmit`, `npx eslint .` dan `npx vitest run` semuanya keluar dengan kode 0. Vitest 5.0.1 meluluskan 53/53 file dan 429/429 test, tanpa skip.
+
+[TIDAK DIKETAHUI] Hasil enam test Rust (empat atribut `#[test]` di `src-tauri/src/lib.rs`, dua di `backup.rs`). `rustc` dan `cargo` tidak ditemukan. Aplikasi, build dan akseptansi Windows tidak dijalankan.
+
+[INFERENSI] Urutan berikut menunggu persetujuan pemilik untuk pekerjaan lanjutan (DoD §6).
+
+- [x] Pra-13.0 Baseline dan rekonsiliasi dokumentasi diterima pemilik (PR-A).
+- [ ] Pra-13.1 Verifikasi perlindungan data saat upgrade (#5).
+- [ ] Pra-13.2 Konsistensi izin dan import pada jalur normal dan gagal (#12).
+- [ ] Pra-13.3 Rename folder menjaga tautan dokumen (#27).
+- [ ] Pra-13.4 Verifikasi batas akses arsip (#28).
+- [ ] Pra-13.5 Validasi backup, pemulihan setelah gagal dan audit restore (#26, #29, #30).
 
 ## PHASE 13 — Packaging P1
-- [ ] Installer Windows (.msi/.exe)
-- [ ] Dokumentasi instalasi
+
+[INFERENSI] Rincian usulan berikut menunggu persetujuan pemilik. Gate mengikuti DoD §3.
+- [ ] 13.1 Konfirmasi identitas aplikasi, format dan runtime installer.
+- [ ] 13.2 Build installer Windows dan catat ukuran artefak.
+- [ ] 13.3 Instalasi offline di Windows bersih termasuk WebView2.
+- [ ] 13.4 Uji upgrade, restore dan uninstall dengan verifikasi data serta arsip.
+- [ ] 13.5 Jalankan akseptansi MVP Fase 12 untuk semua role.
+- [ ] 13.6 Ukur performa dan memori pada perangkat minimum (#25).
+- [ ] 13.7 Lengkapi panduan instalasi, dokumen distribusi dan bukti penutupan.
 
 ## Kualitas Berkelanjutan (diadopsi)
 Setiap fase wajib memuat kuota Q-UI, Q-TEST, dan Q-DEBT (definisi di `DEFINITION_OF_DONE.md` §2.9). Pelacakan:
@@ -135,6 +158,12 @@ Setiap fase wajib memuat kuota Q-UI, Q-TEST, dan Q-DEBT (definisi di `DEFINITION
 | 6 | Perbaikan tampilan field dinamis (label "0" hilang, select/multiselect tampil label asli, bukan JSON mentah) | Test mock-based pertama di codebase (`folderSync`/`documents`/`storage-settings`, Checkpoint 6.4) + `searchQuery.ts`/`pagination.ts` murni dengan test penuh | U-05, U-06, U-09, U-15, dan U-01 lanjutan (searchable) lunas; #1/#2/#3 (role, audit, path) lunas |
 | 7 | Dashboard dengan grafik buatan sendiri (tanpa library, mengikuti design system), empat keadaan halaman, label sebaran dua baris tidak lagi terpotong | `lib/dateHelpers.ts` (`daysUntil`, `deriveTahunBulan`) — modul lama tanpa test — kini bertest (Checkpoint 7.7a); test ini sekaligus menemukan ketergantungan zona waktu (#22) | #19 lunas (`@tanstack/react-table` dihapus); utang baru #20–#24 tercatat |
 | 8 | Halaman Rekapitulasi (tahun, tab periode, dasar tanggal, pengelompokan; angka menjadi tautan ke daftar terfilter); filter daftar izin bisa dibagikan lewat URL, plus opsi "Tanpa status" dan "Kelengkapan Tanggal" | `audit-log` (service roles 5 test, repository 4 test) dan runner migration `database/migrate.ts` (7 test) — keduanya modul lama tanpa test; test migrate menjaga agar migration kosong tidak menaikkan versi diam-diam | #21 dan #24 lunas; utang baru #25 tercatat |
+| 9 | Terbuka | Terbuka | Terbuka |
+| 10 | Terbuka | Terbuka | Terbuka |
+| 11 | Terbuka | Terbuka | Terbuka |
+| 12 | Terbuka | Terbuka | Terbuka |
+
+[FAKTA] Untuk Fase 9–12, “Terbuka” berarti bukti pemenuhan kuota per fase belum direkonsiliasi. Keberadaan fitur dan test saja belum membuktikan ketiga kuota DoD §2.9.
 
 ---
 Update terakhir: dicatat di `CHANGELOG.md` setiap ada perubahan status fase.
