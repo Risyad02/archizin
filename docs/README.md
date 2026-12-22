@@ -1,6 +1,6 @@
 # Indeks dokumentasi ArchIzin
 
-- Tanggal — 21 Desember 2026
+- Tanggal — 22 Desember 2026
 - Commit acuan — `cef4cd4`
 - Pemilik — pemelihara dokumentasi proyek
 - Sumber bukti — [keputusan proyek](DECISIONS.md), [roadmap](../ROADMAP.md), [Definition of Done](../DEFINITION_OF_DONE.md) dan [kode aplikasi](../src/)
@@ -45,18 +45,23 @@ Untuk kontributor yang menelusuri rancangan awal. Gunakan [ADR-007](DECISIONS.md
 - [Rencana implementasi awal](arsip/05_IMPLEMENTATION_PLAN.md)
 - [Panduan awal Tauri](arsip/06_GETTING_STARTED_TAURI.md)
 
+## Keputusan pemilik
+
+Lihat [ADR-008](DECISIONS.md) untuk alasan dan [DoD](../DEFINITION_OF_DONE.md) §6 untuk tindak lanjut. Nomor P di sini adalah nomor keputusan, terpisah dari prioritas utang.
+
+| ID | Status | Dampak |
+|---|---|---|
+| P1 | Diterima | Akun uji OPERATOR dan VIEWER hanya sah untuk akseptansi jika dibuat melalui alur di aplikasi. Lihat #34. |
+| P2 | Diterima | Gunakan ambang dan metode uji Dashboard di DoD #25. Ukur memori saat idle pada 13.6 sebelum menetapkan batas. |
+| P3 | Diterima | Pindah lokasi arsip aktif tidak wajib untuk MVP (#16). |
+| P4 | Diterima | Edit definisi field lama tidak wajib untuk MVP. Tinjau setelah uji lapangan (#18). |
+| P5 | Keputusan awal | Untuk restore lintas perangkat, administrator memilih root arsip baru sebagai kriteria akseptansi. |
+| P6 | Keputusan awal | Installer MSI dengan WebView2 offline. Periksa kelayakan konfigurasi Tauri pada 13.1. |
+
 ## Pertanyaan terbuka
-
-Rujukan untuk [PRD](PRD.md) dan [batasan](BATASAN.md). Jawaban yang disepakati dicatat di dokumen pemiliknya.
-
-- **P1 — Akseptansi role.** Perlu konfirmasi pemilik: untuk memenuhi DoD §3.1 dan §3.3 dengan setup satu admin sesuai ADR-002, apakah pengujian OPERATOR dan VIEWER memakai akun uji terpisah sudah cukup atau diperlukan alur operasional lain?
-- **P2 — Performa.** Perlu konfirmasi pemilik: berapa ambang lulus tunggal untuk waktu buka dashboard dalam rentang target #25, dari dan sampai peristiwa apa waktu dihitung, serta berapa batas memori idle untuk DoD §3.5?
-- **P3 — Penyimpanan.** Perlu konfirmasi pemilik: apakah pengguna perlu memindahkan lokasi arsip aktif ke disk lain sebelum MVP (#16)?
-- **P4 — Field dinamis.** Perlu konfirmasi pemilik: apakah koreksi definisi field yang sudah dipakai data produksi wajib tersedia sebelum MVP (#18)?
-- **P5 — Pemulihan.** Perlu konfirmasi pemilik: apakah arahan awal DoD §6 untuk pemetaan root oleh admin dan pengamanan dokumen yang hanya ada di tujuan menjadi kriteria restore lintas perangkat?
-- **P6 — Distribusi.** Perlu konfirmasi pemilik: apakah format MSI dan pemasangan WebView2 secara offline pada DoD §6 menjadi syarat final akseptansi installer?
 
 ## Riwayat dokumen
 
 - 2026-12-21 — PR-C0 menambahkan indeks, peta acuan dan arsip historis.
 - 2026-12-21 — PR-C1 menambahkan acuan produk dan daftar pertanyaan untuk pemilik.
+- 2026-12-22 — P1–P6 dipindahkan ke keputusan pemilik sesuai ADR-008.

@@ -40,3 +40,25 @@
 - **Konteks** Rancangan awal dapat berbeda dari implementasi dan keputusan terbaru.
 - **Keputusan** Simpan enam dokumen awal bernomor 01–06 di `docs/arsip/` dengan banner historis. Pertahankan teks asli di bawah banner.
 - **Dampak** Gunakan kode dan ADR untuk keputusan terkini. Arsip membantu menelusuri alasan rancangan awal.
+
+## ADR-008 — Akseptansi akun, performa dan batas MVP
+
+- Tanggal — 22 Desember 2026
+- Pemilik — pemilik produk
+- Bukti — [alur awal](../src/App.tsx), [layanan akun](../src/modules/auth/service.ts), [matriks izin](../src/lib/permissions.ts) dan [DoD](../DEFINITION_OF_DONE.md) §3, §5–6
+
+### Diterima — P1 sampai P4
+
+- **P1.** ADR-002 menjelaskan fokus awal satu admin. DoD §3.1 dan §3.3 tetap menuntut bukti untuk tiga role. Akun uji OPERATOR dan VIEWER hanya cukup jika dibuat melalui aplikasi. Setup saat ini hanya membuat admin pertama. Data uji otomatis tidak memenuhi syarat ini. Catat ketidakselarasan sebagai #34 sebelum akseptansi. Usulan pengelolaan minimal di ROADMAP masih menunggu persetujuan.
+- **P2.** Terapkan ambang Dashboard dan metode pengukuran DoD #25. Ukur memori idle pada 13.6 sebelum menetapkan batas.
+- **P3.** Pindah lokasi arsip aktif di luar kewajiban MVP. #16 tetap berprioritas P2.
+- **P4.** Edit definisi field yang sudah digunakan di luar kewajiban MVP. #18 tetap berprioritas P2 dan ditinjau setelah uji lapangan.
+
+### Keputusan awal — P5 dan P6
+
+- **P5.** Pemilihan root arsip baru oleh administrator menjadi kriteria akseptansi restore lintas perangkat.
+- **P6.** Target distribusi adalah MSI dengan WebView2 offline. Periksa kelayakan konfigurasi Tauri pada 13.1.
+
+## Riwayat dokumen
+
+- 2026-12-22 — Tambahkan ADR-008 tanpa mengubah ADR-001 sampai ADR-007.
