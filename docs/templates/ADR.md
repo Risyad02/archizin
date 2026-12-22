@@ -1,0 +1,19 @@
+# Template keputusan arsitektur
+
+Tanggal 22 Desember 2026 · Commit acuan `f55b31e` · Pemilik pengelola kontribusi
+Sumber bukti — [AGENTS](../../AGENTS.md), [DoD](../../DEFINITION_OF_DONE.md), [kontribusi](../../CONTRIBUTING.md) dan [rencana](../agent/RENCANA_DOKUMENTASI.md).
+
+Tambahkan ke [register keputusan](../DECISIONS.md) tanpa menimpa riwayat.
+
+## ADR-NNN — Judul keputusan
+
+- Tanggal, status, pemilik keputusan dan commit acuan — …
+- Konteks dan bukti — …
+- Pilihan yang dipertimbangkan beserta konsekuensinya — …
+- Keputusan, alasan dan batas berlaku — …
+- Dampak pada data, pengguna, pengujian dan dokumentasi — …
+- ADR yang diganti, syarat tinjau ulang dan bukti verifikasi — …
+
+## Riwayat dokumen
+
+- 22 Desember 2026 — Versi awal untuk PR-C5.
