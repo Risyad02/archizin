@@ -11,7 +11,10 @@ Fase 0–11 tercatat selesai untuk cakupan MVP. Akseptansi Fase 12 masih terbuka
 Dokumen acuan wajib dibaca sebelum kerja di area terkait:
 - [Indeks dokumentasi](docs/README.md) dan [keputusan arsitektur](docs/DECISIONS.md)
 - [Arsitektur](docs/ARCHITECTURE.md) dan [database](docs/DATABASE.md) untuk perubahan teknis
-- Untuk UI, periksa `src/index.css` dan §13. Lihat [rencana dokumentasi](docs/agent/RENCANA_DOKUMENTASI.md) untuk dokumen yang belum tersedia.
+- [PRD](docs/PRD.md), [batasan](docs/BATASAN.md) dan [glosarium](docs/GLOSARIUM.md) untuk cakupan produk.
+- [Modul](docs/MODULES.md), [keamanan](docs/SECURITY.md) dan [pengujian](docs/TESTING.md) untuk service dan izin.
+- Untuk UI, periksa [rute dan tata letak](docs/UI_UX.md), `src/index.css` serta §13.
+- Untuk verifikasi rilis, ikuti [akseptansi](docs/ACCEPTANCE_TEST.md) dan [daftar periksa rilis](docs/RILIS.md).
 - `ROADMAP.md` — fase mana yang sedang aktif
 - `CHANGELOG.md` — histori perubahan **dan histori bug/fix penting** (bagian `Fixed`) — baca dulu sebelum debug sesuatu yang terasa familiar, kemungkinan sudah pernah terjadi & didokumentasikan
 - `DEFINITION_OF_DONE.md` — kriteria "selesai" per checkpoint, fase, dan rilis MVP, plus register utang teknis. WAJIB dicek sebelum menutup checkpoint atau fase.

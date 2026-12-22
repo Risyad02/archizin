@@ -74,8 +74,14 @@ Selain semua butir Level 1 untuk tiap checkpoint di dalamnya:
 ### 2.6 Dokumentasi
 - [ ] `ROADMAP.md`, `CHANGELOG.md` (Added/Changed/Fixed), dan `CLAUDE.md` §13 diperbarui.
 - [ ] Setiap bug non-trivial dicatat dengan **akar masalah**, bukan hanya gejala.
-- [ ] Keputusan arsitektur baru dicatat sebagai ADR di `docs/DECISIONS.md`.
-- [ ] Bila skema berubah, `docs/DATABASE.md` dan `docs/ERD.md` ikut diperbarui.
+- [ ] **Dokumentasi sinkron** sesuai perubahan. Periksa tautan relatif dan [indeks](docs/README.md) serta lampirkan bukti kecocokan dengan kode.
+
+| Perubahan | Dokumen yang wajib diperbarui |
+|---|---|
+| Skema | [Database dan diagram relasi](docs/DATABASE.md) |
+| Izin atau role | [Keamanan](docs/SECURITY.md) dan [PRD](docs/PRD.md) |
+| Modul atau service | [Modul](docs/MODULES.md) |
+| Keputusan baru | [Register ADR](docs/DECISIONS.md) |
 
 ### 2.7 Git
 - [ ] `git status` bersih dari file yang tidak seharusnya (`.db`, `node_modules`, `src-tauri/target`).
@@ -185,7 +191,7 @@ MVP boleh diberikan ke pengguna sungguhan hanya bila **semua** bagian ini lulus.
 - [ ] Versi aplikasi, changelog rilis, dan tag Git dibuat.
 
 ### 3.8 Dokumentasi
-Tersedia dan mutakhir: `USER_GUIDE.md`, `ADMIN_GUIDE.md`, `TROUBLESHOOTING.md` (termasuk cara mengambil log), `BACKUP_RESTORE.md`, `DEPLOYMENT.md`, `SECURITY.md`, `DATABASE.md`, `ERD.md`, `ARCHITECTURE.md`, `TESTING.md`, `DECISIONS.md`, `CHANGELOG.md`.
+Pastikan [panduan pengguna dan pemecahan masalah termasuk pengambilan log](docs/USER_GUIDE.md), [operasi administrator](docs/BACKUP_RESTORE.md), [instalasi](docs/INSTALASI_WINDOWS.md) dan [rilis](docs/RILIS.md) tersedia dan mutakhir. Periksa juga [keamanan](docs/SECURITY.md), [skema dan ERD](docs/DATABASE.md), [arsitektur](docs/ARCHITECTURE.md), [pengujian](docs/TESTING.md), [keputusan](docs/DECISIONS.md) dan [catatan perubahan](CHANGELOG.md).
 
 ### 3.9 Yang memblokir rilis
 Rilis **tidak boleh** dilakukan bila salah satu ini masih ada:

@@ -31,6 +31,10 @@ Pada instalasi baru, buat admin pertama, pilih lokasi penyimpanan, lalu login (`
 
 ## Acuan
 
+- Pengguna dapat mulai dari [panduan harian](docs/USER_GUIDE.md), [impor dan ekspor](docs/IMPORT_EXPORT.md) serta [backup dan restore](docs/BACKUP_RESTORE.md).
+- Periksa [status instalasi Windows](docs/INSTALASI_WINDOWS.md) dan [kriteria rilis](docs/RILIS.md) sebelum distribusi.
+- Kontributor dapat mengikuti [alur kontribusi](CONTRIBUTING.md), [setup pengembangan](docs/DEVELOPMENT.md), [arsitektur](docs/ARCHITECTURE.md) dan [pengujian](docs/TESTING.md).
+
 - [ROADMAP](ROADMAP.md) untuk fase aktif, baseline dan kuota.
 - [CLAUDE](CLAUDE.md) untuk aturan perubahan dan pengalaman teknis.
 - [CHANGELOG](CHANGELOG.md) untuk riwayat fitur dan perbaikan.
