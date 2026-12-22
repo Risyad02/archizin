@@ -168,7 +168,7 @@ MVP boleh diberikan ke pengguna sungguhan hanya bila **semua** bagian ini lulus.
 
 ### 3.5 Performa dan perangkat spek rendah
 - [ ] Diuji di perangkat dengan spesifikasi paling rendah yang menjadi target pengguna, bukan hanya di laptop pengembangan.
-- [ ] Target waktu dan memori ditetapkan **setelah baseline diukur** di Fase 6 (dengan dataset uji yang realistis, termasuk ribuan data izin dan ribuan dokumen), lalu dicatat di dokumen ini. Baseline pertama (Fase 8) ada di §7; target dan perangkat minimum masih menunggu keputusan (utang #25).
+- [ ] Verifikasi target Dashboard #25 pada perangkat minimum. Ukur memori idle pada 13.6 dan tetapkan batas setelah pengukuran. Lihat §7 untuk baseline pengembangan.
 - [ ] Daftar besar tidak membekukan UI (paginasi atau virtualisasi).
 - [ ] Ukuran installer dan penggunaan memori saat idle dicatat.
 
@@ -250,16 +250,16 @@ Register Pra-13.0. P0 memblokir rilis, P1 harus lunas sebelum tenggat dan P2 dij
 | ~~13~~ | ~~Session hanya in-memory; belum diputuskan apakah cukup~~ — **DIPUTUSKAN (2026-12-09)**: tetap in-memory demi keamanan perangkat kantor | Fase 2 | Sebelum rilis MVP (keputusan) | Lunas (Keputusan) |
 | ~~14~~ | ~~`react-hook-form` dan `zod` terpasang tetapi tidak dipakai~~ — **LUNAS Tahap 0.3**: dihapus dari dependensi, validasi tetap memakai fungsi murni TS | Fase 4 | Diputuskan: pakai atau hapus dari dependensi | Lunas |
 | 15 | `buildFolderPath` memakai pemisah `\` (Windows-only) | Fase 5 | Bila keputusan cross-platform muncul | P2 |
-| 16 | Fitur "Pindah Lokasi Penyimpanan" belum ada (di luar scope Fase 5 sesuai keputusan) | Fase 5 | Sebelum rilis MVP bila pengguna butuh pindah disk; keputusan | P2 |
+| 16 | Pindah lokasi arsip aktif belum tersedia (ADR-008 P3). | Fase 5 | Tidak wajib untuk MVP | P2 |
 | ~~17~~ | ~~Status_rules H-90/60/30/14/7 belum dipakai~~ — **LUNAS Fase 6** (Checkpoint 6.7) | Fase 4 | Fase 6 | Lunas |
-| 18 | Belum ada fitur edit custom field definition sama sekali (termasuk mengubah `is_searchable`/label/tipe field yang sudah ada) | Fase 6 | Sebelum rilis MVP bila data produksi butuh koreksi field | P2 |
+| 18 | Edit definisi field yang sudah dipakai data belum tersedia (ADR-008 P4). | Fase 6 | Tidak wajib untuk MVP, tinjau setelah uji lapangan | P2 |
 | ~~19~~ | ~~`@tanstack/react-table` ter-install tapi tidak pernah dipakai~~ — **LUNAS Fase 7** (keputusan user: dihapus dari dependensi; dipasang lagi bila suatu saat benar-benar dibutuhkan) | Fase 1 | Fase 7 | Lunas |
 | 20 | **Menunggu verifikasi hijau** pada awal Pra-13.0. Vitest lulus pada `f4fbd15`, termasuk `dashboard.repository.integration.test.ts`, `rekap.repository.integration.test.ts` dan `searchPermitRecords.integration.test.ts` (ROADMAP, Pra-Fase 13). Penutupan menunggu verifikasi pemilik. | Fase 7 | Sebelum Fase 9 | P1 |
 | ~~21~~ | ~~`PermitRecordsPage` menyimpan filter di state, tidak membaca URL~~ — **LUNAS Fase 8** (8.1 dan 8.5: `listFilters.ts`, filter via URL, angka rekap menaut ke daftar terfilter) | Fase 7 | Fase 8 | Lunas |
 | ~~22~~ | ~~`daysUntil` (`lib/dateHelpers.ts`) mem-parse `YYYY-MM-DD` sebagai UTC~~ — **LUNAS Tahap 0.3**: parse komponen tanggal sebagai tanggal lokal & cegah `-0` | Fase 4 (ditemukan Fase 7) | Sebelum keputusan cross-platform atau zona di luar Indonesia | Lunas |
 | 23 | `dashboard/activity.ts:3–27` sudah memuat verba import, export, backup dan restore. Label `backup_records` masih belum ada. | Fase 7 | Fase 9/11 | P2 |
 | ~~24~~ | ~~Baseline performa belum tercatat~~ — **LUNAS Fase 8** (8.6: diukur dengan 20.020 izin dan 12.857 dokumen; lihat §7). Menemukan dan memperbaiki query Kesehatan Arsip ±18,6 detik (indeks `document_links`, migration 0005/0006) | Fase 6 | Fase 8 | Lunas |
-| 25 | Target performa dan spesifikasi perangkat minimum ditetapkan: **Windows 10 64-bit, Intel i3/Celeron, RAM 4 GB**, Dashboard < 1–2 detik pada 20.000 izin (keputusan 2026-12-09); **pengukuran masih terbuka** di perangkat target | Fase 8 | Sebelum rilis MVP (§3.5) | P1 |
+| 25 | Windows 10 64-bit, Intel i3/Celeron, RAM 4 GB, 20.000 izin. Rata-rata 3 pengukuran dari klik menu Dashboard hingga semua panel selesai dirender harus **< 2 detik**. Ideal 1 detik. Pengukuran terbuka. | Fase 8 | 13.6, ukur memori idle lalu tetapkan batas | P1 |
 
 ### Usulan tambahan Pra-13.0
 
@@ -276,13 +276,19 @@ Register Pra-13.0. P0 memblokir rilis, P1 harus lunas sebelum tenggat dan P2 dij
 | 32 | Verifikasi kewenangan untuk konfigurasi penyimpanan (§2.3). | Pra-13.0 | Sebelum rilis | P1 |
 | 33 | Cakupan test komponen dan integrasi dokumen serta restore (Piramida test dan §3.6) | Pra-13.0 | Sebelum akseptansi | P1 |
 
+### Utang tambahan hasil verifikasi akun
+
+| # | Celah | Sejak | Harus lunas | Prioritas |
+|---|---|---|---|---|
+| 34 | Belum ada alur UI untuk membuat, menonaktifkan, mengubah role, atau mereset password pengguna OPERATOR/VIEWER; ADR-002 dan DoD §3.1/§3.3 belum selaras | PR-C1 | sebelum akseptansi | P1 |
+
 Aturan pemeliharaan register: diperbarui di setiap penutupan fase. Utang yang lewat batas "harus lunas" tanpa dijadwalkan ulang secara tertulis menjadi penghalang penutupan fase berikutnya.
 
 ---
 
 ## 6. Keputusan dan verifikasi tersisa
 
-Keputusan final pemilik dalam instruksi Pra-13.0.
+Keputusan pemilik termasuk [ADR-008](docs/DECISIONS.md).
 
 | Topik | Keputusan | Verifikasi tersisa |
 |---|---|---|
@@ -291,19 +297,22 @@ Keputusan final pemilik dalam instruksi Pra-13.0.
 | Dependensi | TanStack Table, React Hook Form dan Zod dihapus (#14, #19) | Jaga konsistensi manifest |
 | Kuota | Q-UI, Q-TEST dan Q-DEBT wajib tiap fase (§2.9) | Bukti Fase 9–12 di ROADMAP |
 | Dokumentasi | Publikasikan dokumentasi yang disetujui melalui Git ([ADR-006 dan ADR-007](docs/DECISIONS.md)) | Periksa [indeks](docs/README.md) dan tautan relatif |
+| P1 — Akun uji | Hanya sah bila dibuat lewat aplikasi | #34 sebelum akseptansi |
+| P2 — Performa | Gunakan ambang #25 | Ukur memori idle pada 13.6 lalu tetapkan batas |
+| P3 — Pindah lokasi | Tidak wajib untuk MVP | #16 tetap P2 |
+| P4 — Edit definisi | Tidak wajib untuk MVP | #18 tetap P2, tinjau setelah uji lapangan |
 
 Acuan lain yang telah tersedia adalah matriks `src/lib/permissions.ts`, log `archizin.log` (`8133532`) dan target perangkat #25. Verifikasi runtime tetap mengikuti §3.
 
-Tujuh arahan pemilik Pra-13.0 berikut masing-masing berstatus **keputusan awal, perlu konfirmasi pemilik sebelum implementasi checkpointnya**.
+Arahan berikut masih berstatus **keputusan awal** atau memerlukan verifikasi sebelum implementasi.
 
 | Topik | Arahan awal | Verifikasi tersisa |
 |---|---|---|
 | Urutan | Stabilisasi P0 sebelum packaging untuk distribusi | Konfirmasi jadwal Pra-13 |
-| Restore lintas komputer | Administrator memilih root arsip baru | Konfirmasi pemetaan path |
+| P5 — Restore lintas perangkat | Administrator memilih root arsip baru sebagai kriteria akseptansi | Verifikasi pemetaan dan akses dokumen |
 | Full restore | Pindahkan dokumen yang hanya ada di tujuan ke arsip pengaman sebelum penimpaan | Konfirmasi lokasi dan pemulihan |
-| Installer | `.msi` offline termasuk WebView2 | Konfirmasi konfigurasi dan uji instalasi bersih |
+| P6 — Installer | MSI dengan WebView2 offline | Verifikasi kelayakan konfigurasi Tauri pada 13.1 |
 | Dokumen lokal | Pemilik telah menyediakan dokumen awal untuk PR-C0 | Konfirmasi sebelum menerbitkan dokumen lokal tambahan |
-| Edit definisi field | Belum diputuskan (#18, P2) | Konfirmasi kebutuhan MVP |
 | Panduan Windows | Tinjau `origin/codex/windows-start-guide` sebelum dijadikan dasar README | Tinjauan `5f1eb5b` dilakukan pada Pra-13.0. Konfirmasi sebelum adopsi panduan lengkap |
 
 ---

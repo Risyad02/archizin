@@ -26,7 +26,7 @@ Kriteria "selesai" untuk setiap checkpoint, fase, dan rilis MVP ada di `DEFINITI
 - [x] Verifikasi: app jalan, database file ter-generate, migration ter-apply, tanpa error
 - [x] Git repo + commit awal (`docs/` sengaja di-gitignore, lihat CLAUDE.md §13)
 
-> `docs/ARCHITECTURE.md`, `DATABASE.md`, `ERD.md` versi lokal (tidak di-commit) menyusul opsional — tidak menghalangi Fase 2.
+> Catatan historis Fase 1. Dokumentasi yang disetujui kini [dilacak Git](docs/DECISIONS.md) sesuai ADR-006.
 
 ## PHASE 2 — Authentication P0 ✅ Selesai
 - [x] Tabel & seed user admin pertama (argon2 hash, dibuat lewat alur "Setup Admin Pertama" di UI — bukan seed hardcode)
@@ -138,6 +138,8 @@ Urutan berikut menunggu persetujuan pemilik untuk pekerjaan lanjutan (DoD §6).
 - [ ] Pra-13.3 Rename folder menjaga tautan dokumen (#27).
 - [ ] Pra-13.4 Verifikasi batas akses arsip (#28).
 - [ ] Pra-13.5 Validasi backup, pemulihan setelah gagal dan audit restore (#26, #29, #30).
+
+- [ ] **USULAN, menunggu persetujuan pemilik** — manajemen pengguna minimal (hanya ADMIN, dengan test dan audit log) sebelum akseptansi tiga role. Lihat DoD #34 dan ADR-008.
 
 ## PHASE 13 — Packaging P1
 
