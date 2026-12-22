@@ -1,7 +1,7 @@
 # Indeks dokumentasi ArchIzin
 
 - Tanggal — 22 Desember 2026
-- Commit acuan — `cef4cd4`
+- Commit acuan — `87e0347`
 - Pemilik — pemelihara dokumentasi proyek
 - Sumber bukti — [keputusan proyek](DECISIONS.md), [roadmap](../ROADMAP.md), [Definition of Done](../DEFINITION_OF_DONE.md) dan [kode aplikasi](../src/)
 
@@ -15,7 +15,7 @@
 
 ## Peta sumber kebenaran
 
-Tulis setiap informasi di dokumen pemiliknya. Dokumen lain menautkan ke sana. Jika ada selisih, gunakan kode untuk menentukan perilaku aktual. Dokumen teknis dan operasional awal masih menunggu rekonsiliasi. Belum diverifikasi: akseptansi Windows sesuai DoD §3.
+Tulis setiap informasi di dokumen pemiliknya. Dokumen lain menautkan ke sana. Jika ada selisih, gunakan kode untuk menentukan perilaku aktual. Belum diverifikasi: akseptansi Windows sesuai DoD §3.
 
 | Informasi | Dokumen pemilik | Pembaca utama |
 |---|---|---|
@@ -28,6 +28,18 @@ Tulis setiap informasi di dokumen pemiliknya. Dokumen lain menautkan ke sana. Ji
 | Kendali akses dan perlindungan data | [Keamanan](SECURITY.md) | Pengembang, administrator |
 | Jenis cadangan dan pemulihan | [Backup dan restore](BACKUP_RESTORE.md) | Administrator |
 | Alur harian dan pemecahan masalah | [Panduan pengguna](USER_GUIDE.md) | Pengguna |
+| Service, tabel, aksi dan test per modul | [Modul](MODULES.md) | Pengembang |
+| Halaman, rute dan tata letak | [Antarmuka](UI_UX.md) | Pengembang, penguji |
+| Nama gambar dan lebar viewport | [Tangkapan layar](assets/screenshots/README.md) | Penguji |
+| Lingkungan pengembangan | [Pengembangan](DEVELOPMENT.md) | Kontributor |
+| Strategi dan perintah test | [Pengujian](TESTING.md) | Pengembang |
+| Skenario Windows per peran | [Akseptansi](ACCEPTANCE_TEST.md) | Penguji |
+| Instalasi, lokasi data dan uninstall | [Instalasi Windows](INSTALASI_WINDOWS.md) | Administrator |
+| Format dan aturan pertukaran data | [Impor dan ekspor](IMPORT_EXPORT.md) | Pengguna |
+| Versi, artefak dan daftar periksa distribusi | [Rilis](RILIS.md) | Pengelola rilis |
+| Audit awal baca-saja | [Prompt onboarding](agent/ONBOARDING_PROMPT.md) | Agent |
+| Langkah kerja per checkpoint | [Alur checkpoint](agent/CHECKPOINT_WORKFLOW.md) | Agent |
+| Format siap salin | [ADR](templates/ADR.md), [checkpoint](templates/CHECKPOINT.md), [bukti selesai](templates/BUKTI_SELESAI.md) | Kontributor |
 | Urutan PR dokumentasi | [Rencana dokumentasi](agent/RENCANA_DOKUMENTASI.md) | Agent, peninjau |
 | Fase dan checkpoint | [Roadmap](../ROADMAP.md) | Tim proyek |
 | Kriteria selesai dan register utang | [DoD](../DEFINITION_OF_DONE.md) | Penguji, peninjau |
@@ -60,8 +72,11 @@ Lihat [ADR-008](DECISIONS.md) untuk alasan dan [DoD](../DEFINITION_OF_DONE.md) �
 
 ## Pertanyaan terbuka
 
+Belum ada pertanyaan tambahan. P5 dan P6 tetap keputusan awal.
+
 ## Riwayat dokumen
 
 - 2026-12-21 — PR-C0 menambahkan indeks, peta acuan dan arsip historis.
 - 2026-12-21 — PR-C1 menambahkan acuan produk dan daftar pertanyaan untuk pemilik.
 - 2026-12-22 — P1–P6 dipindahkan ke keputusan pemilik sesuai ADR-008.
+- 2026-12-22 — PR-C6 memetakan acuan teknis, operasi, pengujian dan alat bantu agent.
